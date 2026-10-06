@@ -1,17 +1,25 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-primary: #3E4C3C;
+
+  /*Text*/
+  --color-text-main: #000000;
+  --color-text-light: #FFFFFF;
+  --color-text-grey: #9B9393;
+
+  /*Background*/
+  --color-background: #FBFBF0;
+  --color-surface-cream: #F4F5E9;
+  --color-surface-green: #DFE3D3;
+  --color-surface-highlight: #DAE2BE;
+
+  /*States*/
+  --color-active: #7BDB77;
+  --color-danger: #8B0000;
+  --color-info: #1976D2;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  
   font-family: Arial, Helvetica, sans-serif;
 }
