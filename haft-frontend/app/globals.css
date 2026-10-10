@@ -16,10 +16,21 @@
   --color-active: #7BDB77;
   --color-danger: #8B0000;
   --color-info: #1976D2;
+
+  /*Transparent colors*/
+  --color-danger-transparent:#8B00001A;
+  --color-primary-transparent:#3E4C3C1A;
+
+  /*Fonts*/
+  --font-family-alan: var(--font-alan, sans-serif) ;
+  --font-family-lora: var(--font-lora, serif);
+  --font-size-button: 20px; 
+
+  
+  --border-radius:13px;
 }
 
 
 body {
-  
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
 }
