@@ -2,7 +2,7 @@
     border-radius: var(--border-radius);
     border: 1px solid transparent;
     font-family: var(--font-family-alan);
-    font-size: var(--font-size-button);
+    font-size: var(--font-size-small);
 }
 .normal { 
     background-color: var(--color-primary);

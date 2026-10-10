@@ -1,0 +1,51 @@
+.header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: 4rem;
+    padding-block: 1.3rem;
+    background-color: var(--color-background);
+}
+
+.logo{
+    color: var(--color-text-main);
+    font-family: var(--font-family-alan);
+    font-size: var( --font-size-large);
+    text-decoration: none;
+    font-weight: 380;
+}
+
+.nav{
+    font-size: var(--font-size-small);
+    font-family: var(--font-family-alan); 
+}
+
+.ul{
+    display: flex;
+    gap: 5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+} 
+
+.tab{
+    color: var(--color-text-main);
+    text-decoration: none;
+    
+}
+
+.tab:hover{
+    text-decoration: underline;
+}
+
+.login{
+    color:var(--color-primary);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.login:hover{
+    text-decoration: underline;
+}
+
+.loggedIn{}

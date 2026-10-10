@@ -24,8 +24,8 @@
   /*Fonts*/
   --font-family-alan: var(--font-alan, sans-serif) ;
   --font-family-lora: var(--font-lora, serif);
-  --font-size-button: 20px; 
-
+  --font-size-small: 1.1rem; 
+  --font-size-large: 2.1rem;
   
   --border-radius:13px;
 }
