@@ -26,13 +26,17 @@
   --font-family-lora: var(--font-lora, serif);
   --font-size-small: 1.1rem; 
   --font-size-large: 2.1rem;
+  --font-size-xl: 2.52rem;
   
   --border-radius:13px;
+  --page-padding-inline:4rem;
 }
 
 
 body {
   background-color: var(--color-background);
+  font-family: var(--font-family-alan);
+  color: var(--color-text-main);
   min-height: 100vh;
   main { flex: 1 };
 }

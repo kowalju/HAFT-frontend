@@ -1,0 +1,39 @@
+
+.picture{
+    position: relative;
+    aspect-ratio: 3 / 4;   
+}
+.image{
+    object-fit: cover;
+}
+.title{
+    font-weight: 400;
+    margin: 0;
+}
+.author{
+    font-weight: 200;
+    margin: 0;
+}
+.info{
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+}
+ .heart{
+    background: none;
+    border: none;
+    background-image: url(/mdi-light_heart.svg);
+    width: 2rem;
+    height: 2rem;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0
+
+ }
+ .heart:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
