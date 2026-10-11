@@ -33,4 +33,6 @@
 
 body {
   background-color: var(--color-background);
+  min-height: 100vh;
+  main { flex: 1 };
 }

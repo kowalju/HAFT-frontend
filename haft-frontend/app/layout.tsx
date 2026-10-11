@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Lora, Alan_Sans } from "next/font/google";
 import "./globals.css";
 import Header from '@/components/layout/Header/Header';
+import Footer from '@/components/layout/Footer/Footer';
 
 const lora = Lora({
   variable: "--font-lora",
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pl"
       className={`${lora.variable} ${alan_sans.variable}`}
     >
-      <body><Header></Header>{children}</body>
+      <body><Header></Header>{children}<Footer></Footer></body>
     </html>
   );
 }
