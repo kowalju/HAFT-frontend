@@ -32,6 +32,17 @@
   --page-padding-inline:4rem;
 }
 
+@media (max-width: 1024px) {
+  :root {
+    --page-padding-inline: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-padding-inline: 1.5rem;
+  }
+}
 
 body {
   background-color: var(--color-background);

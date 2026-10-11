@@ -47,10 +47,6 @@
 
 /* Tablets */
 @media (max-width: 1024px) {
-    .footer {
-        padding-inline: 2rem;
-        gap: 1.5rem;
-    }
 
     .ul {
         gap: 0.6rem;
@@ -64,10 +60,6 @@
 
 /* Smaller tablets and larger phones */
 @media (max-width: 768px) {
-    .footer {
-        padding: 1rem 1.5rem;
-        gap: 1rem;
-    }
 
     .ul {
         gap: 0.6rem;
