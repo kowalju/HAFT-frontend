@@ -45,9 +45,9 @@
 }
 
 body {
+  margin:0;
   background-color: var(--color-background);
   font-family: var(--font-family-alan);
   color: var(--color-text-main);
-  min-height: 100vh;
-  main { flex: 1 };
+
 }

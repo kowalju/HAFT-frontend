@@ -3,7 +3,9 @@
     justify-content: space-between;
     align-items: center;
     padding-inline: var(--page-padding-inline);
-    padding-block: 1.3rem;
+    padding-top: 1.3rem;
+    padding-bottom: 1.3rem;
+    
     background-color: var(--color-background);
 }
 

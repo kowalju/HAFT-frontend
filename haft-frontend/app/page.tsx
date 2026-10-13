@@ -1,6 +1,7 @@
 import Button from "@/components/ui/Button/Button";
 import PatternCard from "@/components/pattern/PatternCard/PatternCard";
-import { pattern } from "@/lib/mock-data";
+import CommunitySection from "@/components/home/CommunitySection/CommunitySection";
+import { pattern, posts } from "@/lib/mock-data";
 import PatternSection from "@/components/pattern/PatternSection/PatterSection";
 import Hero from "@/components/home/Hero/Hero";
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
         patterns={pattern}
         href="/gallery"
       />
+      <CommunitySection posts={posts} />
     </div>
     
   );
