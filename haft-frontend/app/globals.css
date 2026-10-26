@@ -24,6 +24,7 @@
   /*Fonts*/
   --font-family-alan: var(--font-alan, sans-serif) ;
   --font-family-lora: var(--font-lora, serif);
+  --font-size-xs: 0.9rem;
   --font-size-small: 1.1rem; 
   --font-size-large: 2.1rem;
   --font-size-xl: 2.52rem;

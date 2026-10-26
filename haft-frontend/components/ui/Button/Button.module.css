@@ -3,6 +3,8 @@
     border: 1px solid transparent;
     font-family: var(--font-family-alan);
     font-size: var(--font-size-small);
+    font-weight: 200;
+    cursor: pointer;
 }
 .normal { 
     background-color: var(--color-primary);
