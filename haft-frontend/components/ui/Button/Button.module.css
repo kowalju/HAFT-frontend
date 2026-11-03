@@ -5,6 +5,7 @@
     font-size: var(--font-size-small);
     font-weight: 200;
     cursor: pointer;
+    padding: 0.8rem 1rem;
 }
 .normal { 
     background-color: var(--color-primary);

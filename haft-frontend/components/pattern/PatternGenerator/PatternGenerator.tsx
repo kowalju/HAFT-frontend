@@ -3,6 +3,7 @@
 import { useState } from "react";
 import ModePicker from "./ModePicker";
 import { prepareImage } from "@/lib/wasm";
+import PatternEditor from "./PatternEditor";
 
 export default function PatternGenerator() {
  
@@ -28,13 +29,6 @@ async function loadFile(file: File | undefined) {
 if (!bytes) {
   return <ModePicker onFile={loadFile} error={error} />;
 }
+ return <PatternEditor bytes={bytes} fileName={fileName} onCancel={() => setBytes(null)} />;
 
-return (
-  <div>
-    <p>Widok 2: edytor ({fileName})</p>
-    <button type="button" onClick={() => setBytes(null)}>
-      TEST: wróć do widoku 1
-    </button>
-  </div>
-);
 }
