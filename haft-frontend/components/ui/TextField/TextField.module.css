@@ -1,8 +1,9 @@
 .field {
   position: relative;
   border-radius: var(--border-radius);
-  margin-top: 1rem;
-  margin-bottom: 1.5rem;
+  margin-top: 0.2rem;
+  
+ 
 }
 
 .field:focus-within {
