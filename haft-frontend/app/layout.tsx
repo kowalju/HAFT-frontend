@@ -3,6 +3,7 @@ import { Lora, Alan_Sans } from "next/font/google";
 import "./globals.css";
 import Header from '@/components/layout/Header/Header';
 import Footer from '@/components/layout/Footer/Footer';
+import { AuthProvider } from '@/lib/auth/AuthContext';
 
 const lora = Lora({
   variable: "--font-lora",
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pl"
       className={`${lora.variable} ${alan_sans.variable}`}
     >
-      <body><Header></Header>{children}<Footer></Footer></body>
+      <body><AuthProvider><Header />{children}<Footer /></AuthProvider></body>
     </html>
   );
 }
