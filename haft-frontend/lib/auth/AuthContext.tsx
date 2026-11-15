@@ -2,12 +2,17 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { login, logout, refresh, register } from "@/lib/api/auth";
+import { getUser, userIdFromToken, type BasicUserInfo } from "@/lib/api/users"
 
 type AuthContextValue = {
   status: "loading" | "in" | "out";
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   signUp: (data: { email: string; password: string; firstName: string; lastName: string;}) => Promise<void>;
+  modal: "login" | "register" | null;
+  openAuth: (mode: "login" | "register") => void;
+  closeAuth: () => void;
+  user: BasicUserInfo | null;
 };
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -24,11 +29,14 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [status, setStatus] = useState<"loading" | "in" | "out">("loading");
+  const [modal, setModal] = useState<"login" | "register" | null>(null);
+  const [user, setUser] = useState<BasicUserInfo | null>(null);
 
   useEffect(() => {
     async function restoreSession() {
       try {
-        await refresh();
+        const token = await refresh();
+        await loadUser(token);
         setStatus("in");
       } catch {
         setStatus("out");
@@ -38,23 +46,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function signIn(email: string, password: string) {
-    await login(email, password); 
+    const token = await login(email, password); 
+    await loadUser(token);
     setStatus("in");
   }
 
   async function signOut() {
     await logout();
+    setUser(null);
     setStatus("out");
   }
 
   async function signUp(data: {email: string; password: string; firstName: string; lastName: string}) {
     await register(data);
-    await login(data.email, data.password);
+    const token = await login(data.email, data.password);
+    await loadUser(token);
     setStatus("in");
   }
 
+  async function loadUser(token: string) {
+    try {
+      setUser(await getUser(userIdFromToken(token)));
+    } catch {
+      setUser(null);
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ status, signIn, signOut, signUp }}>
+    <AuthContext.Provider value={{ status, signIn, signOut, signUp, modal, openAuth: setModal, closeAuth: () => setModal(null), user}}>
       {children}
     </AuthContext.Provider>
   );

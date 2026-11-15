@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import TextField from "@/components/ui/TextField/TextField";
 import Button from "@/components/ui/Button/Button";
+import styles from "@/components/auth/AuthForm.module.css"
 
-export default function LoginForm() {
+type RegisterFormProps = { onSuccess?: () => void };
+
+export default function RegisterForm({ onSuccess }: RegisterFormProps) {
     const { signUp } = useAuth();
     const router = useRouter();
 
@@ -30,7 +33,8 @@ export default function LoginForm() {
         setBusy(true);
         try {
             await signUp({email, password, firstName, lastName});
-            router.push("/");
+            if (onSuccess) onSuccess();
+            else router.push("/");
         } catch (err) {
             setError(err instanceof Error ? err.message : "Nie udało się zarejestrować.");
         } finally {
@@ -39,15 +43,15 @@ export default function LoginForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className={styles.form}>
             <TextField label="Imię" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
             <TextField label="Nazwisko" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
             <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <TextField label="Hasło" type="password" required value={password} autoComplete="new-password" minLength={5} onChange={(e) => setPassword(e.target.value)} />    
             <TextField label="Powtórz hasło" type="password" required value={repeat} autoComplete="new-password" onChange={(e) => setRepeat(e.target.value)} /> 
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert" className={styles.error}>{error}</p>}
             <Button variant="normal" type="submit" disabled={busy}>
-                {busy ? "Rejestracja..." : "Zarejestruj"}
+                {busy ? "Tworzenie..." : "Utwórz konto"}
             </Button>
         </form>
     )

@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from '@/components/layout/Header/Header';
 import Footer from '@/components/layout/Footer/Footer';
 import { AuthProvider } from '@/lib/auth/AuthContext';
+import AuthModal from '@/components/auth/AuthModal/AuthModal';
 
 const lora = Lora({
   variable: "--font-lora",
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pl"
       className={`${lora.variable} ${alan_sans.variable}`}
     >
-      <body><AuthProvider><Header />{children}<Footer /></AuthProvider></body>
+      <body><AuthProvider><Header />{children}<Footer /><AuthModal /></AuthProvider></body>
     </html>
   );
 }

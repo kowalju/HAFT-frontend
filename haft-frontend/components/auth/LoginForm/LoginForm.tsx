@@ -3,11 +3,15 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { ApiError } from "@/lib/api/client";
 import TextField from "@/components/ui/TextField/TextField";
 import Button from "@/components/ui/Button/Button";
 import Link from "next/link";
+import styles from "@/components/auth/AuthForm.module.css"
 
-export default function LoginForm() {
+type LoginFormProps = { onSuccess?: () => void };
+
+export default function LoginForm({ onSuccess }: LoginFormProps) {
     const { signIn } = useAuth();
     const router = useRouter();
 
@@ -22,23 +26,30 @@ export default function LoginForm() {
         setBusy(true);
         try {
             await signIn(email, password);
-            router.push("/");
+            if (onSuccess) onSuccess();
+            else router.push("/");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Nie udało się zalogować.");
+            if (err instanceof ApiError && err.status === 401) {
+                setError("Nieprawidłowy e-mail lub hasło.");
+            } else {
+                setError(err instanceof Error ? err.message : "Nie udało się zalogować.");
+            }
         } finally {
             setBusy(false);
         }
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className={styles.form}>
             <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            <TextField label="Hasło" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />    
-            {error && <p role="alert">{error}</p>}
+            <div className={styles.passwordBlock}>
+                <TextField label="Hasło" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" className={styles.forgot} disabled>Nie pamiętam hasła</button>
+            </div>
+            {error && <p role="alert" className={styles.error}>{error}</p>}
             <Button variant="normal" type="submit" disabled={busy}>
                 {busy ? "Loguję..." : "Zaloguj"}
             </Button>
-            <Link href="/register">Nie masz konta? Zarejestruj się</Link>
         </form>
     )
 }

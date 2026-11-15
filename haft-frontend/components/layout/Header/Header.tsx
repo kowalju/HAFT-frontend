@@ -3,12 +3,13 @@ import Link from 'next/link'
 import styles from "./Header.module.css"
 import { useAuth } from '@/lib/auth/AuthContext';
 
+
 type HeaderProps = {
     user?: string; 
 }
 
 export default function Header() {
-    const { status, signOut } = useAuth();
+    const { status, user, openAuth } = useAuth();
     return (
             <header className={styles.header}>
             <Link className={styles.logo} href="/">NEENE</Link>
@@ -19,10 +20,14 @@ export default function Header() {
                 <li><Link className={styles.tab} href="/forum">Forum</Link></li>
                 <li>
                     {status === "in" ? (
-                        <button type="button" className={styles.login} onClick={signOut}>Wyloguj się</button>
-                    ) : status === "out" ? (
-                        <Link href="/login" className={styles.login}>Zaloguj się</Link>
-                    ) : null}
+                        <Link href="/dashboard" className={styles.login}>
+                            {user?.firstName ?? "Moje konto"}
+                        </Link>
+                        ) : status === "out" ? (
+                        <button type="button" className={styles.login} onClick={() => openAuth("login")}>
+                            Zaloguj się
+                        </button>
+                        ) : null}
                 </li>
                 </ul>
             </nav>
