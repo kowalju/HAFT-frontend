@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import { login, logout, refresh } from "@/lib/api/auth";
+import { login, logout, refresh, register } from "@/lib/api/auth";
 
 type AuthContextValue = {
   status: "loading" | "in" | "out";
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  signUp: (data: { email: string; password: string; firstName: string; lastName: string;}) => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -46,8 +47,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("out");
   }
 
+  async function signUp(data: {email: string; password: string; firstName: string; lastName: string}) {
+    await register(data);
+    await login(data.email, data.password);
+    setStatus("in");
+  }
+
   return (
-    <AuthContext.Provider value={{ status, signIn, signOut }}>
+    <AuthContext.Provider value={{ status, signIn, signOut, signUp }}>
       {children}
     </AuthContext.Provider>
   );

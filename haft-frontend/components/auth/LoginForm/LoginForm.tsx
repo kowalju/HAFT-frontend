@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import TextField from "@/components/ui/TextField/TextField";
 import Button from "@/components/ui/Button/Button";
+import Link from "next/link";
 
 export default function LoginForm() {
     const { signIn } = useAuth();
@@ -37,6 +38,7 @@ export default function LoginForm() {
             <Button variant="normal" type="submit" disabled={busy}>
                 {busy ? "Loguję..." : "Zaloguj"}
             </Button>
+            <Link href="/register">Nie masz konta? Zarejestruj się</Link>
         </form>
     )
 }
