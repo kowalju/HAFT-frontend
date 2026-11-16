@@ -8,6 +8,8 @@ import styles from "./PatternEditor.module.css"
 import Button from "@/components/ui/Button/Button";
 import TextField from "@/components/ui/TextField/TextField";
 import ChipGroup from "@/components/ui/ChipGroup/ChipGroup";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { downloadPatternPdf } from "@/lib/exportPdf";
 
 type PatternEditorProps = {
   bytes: Uint8Array;
@@ -17,8 +19,10 @@ type PatternEditorProps = {
 
 export default function PatternEditor({ bytes, fileName, onCancel }: PatternEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const finishRef = useRef<HTMLDialogElement>(null);
   const s = usePatternSettings(fileName);
   const { pattern, status, isError } = usePatternEngine(bytes, s.params);
+  const { status: authStatus, openAuth } = useAuth();
 
   useEffect(() => {
     if (pattern && canvasRef.current) {
@@ -29,6 +33,19 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
       });
     }
   }, [pattern, s.cell, s.symbols, s.grid]);
+
+  function downloadPdf() {
+    if(!pattern) return;
+    downloadPatternPdf(pattern, s.title, bytes);
+  }
+
+  function handleSave() {
+    if(authStatus !== "in") {
+      openAuth("login");
+      return;
+    }
+    //zapis do backendu
+  }
 
  return (
   <div className={styles.panel}>
@@ -188,10 +205,23 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
       <Button variant="normal" disabled className={styles.edit}>
         Edytuj wzór
       </Button>
-      <Button variant="normal" disabled className={styles.next}>
+      <Button variant="normal" disabled={!pattern} onClick={() => finishRef.current?.showModal()} className={styles.next}>
         Dalej
       </Button>
     </div>
+    <dialog ref={finishRef} className={styles.finish} aria-labelledby="finish-title">
+      <button type="button" className={styles.finishClose} aria-label="Zamknij" onClick={() => finishRef.current?.close()}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        </svg>
+      </button>
+      <p className={styles.finishTitle}>Koniec pracy?</p>
+      <div className={styles.finishActions}>
+        <Button variant="normal">Zapisz</Button>
+        <Button variant="normal" onClick={downloadPdf}>Pobierz PDF</Button>
+        <Button variant="dismiss" onClick={() => finishRef.current?.close()}>Anuluj</Button>
+      </div>
+    </dialog>
   </div>
 );
 }

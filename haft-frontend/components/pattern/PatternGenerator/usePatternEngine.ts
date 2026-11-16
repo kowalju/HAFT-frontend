@@ -6,6 +6,7 @@ import {
   type PatternParams,
   type PatternResult,
 } from "@/lib/wasm";
+import { SYMBOLS } from "@/lib/symbols";
 
 export default function usePatternEngine(bytes: Uint8Array, params: PatternParams) {
   const { unitIsCm, width, height, densityPerInch, colors, k } = params;
@@ -32,6 +33,9 @@ export default function usePatternEngine(bytes: Uint8Array, params: PatternParam
           k,
         });
         if (cancelled) return;
+        result.legend.forEach((c, i) => {
+          if(!c.symbol) c.symbol = SYMBOLS[i % SYMBOLS.length];
+        });
         setPattern(result);
         setStatus("");
       } catch (err) {
