@@ -1,0 +1,39 @@
+.nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+}
+
+.item,
+.current {
+  min-width: 1.5rem;
+  padding: 0.15rem 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.current {
+  text-decoration: underline;
+  cursor: default;
+}
+
+.item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.item:focus-visible,
+.current:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.gap {
+  opacity: 0.6;
+}

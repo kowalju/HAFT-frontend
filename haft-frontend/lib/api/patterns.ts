@@ -19,8 +19,28 @@ export type PatternDetails = {
   objectS3Url: { thumbnail: string; patternUrl: string };
 };
 
+export type BasicPatternInfo = {
+  id: string;
+  title: string;
+  ownerName: string;
+  url: string;
+}
+
+export type PatternPage = {
+  content: BasicPatternInfo[];
+  page: {
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
+  }
+}
+
 export function getPattern(id: string) {
   return apiFetch<PatternDetails>(`/api/patterns/${id}`);
+}
+export function getPatterns(page = 0, size = 12) {
+  return apiFetch<PatternPage>(`/api/patterns?page=${page}&size=${size}`);
 }
 
 export function createPattern(metadata: CreatePatternMetadata, patternPng: Blob, thumbnail: Blob) {

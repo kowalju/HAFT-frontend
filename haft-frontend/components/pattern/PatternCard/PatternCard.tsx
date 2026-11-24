@@ -7,7 +7,7 @@ type PatternCardProps = { pattern: Pattern };
 export default function PatternCard({ pattern }: PatternCardProps) {
   return <article>
             <div className={styles.picture} >
-                <Image className={styles.image} src={pattern.imageUrl} alt={pattern.title} fill sizes="(min-width: 64rem) 25vw, 50vw" />
+                <Image className={styles.image} src={pattern.imageUrl} alt={pattern.title} fill unoptimized sizes="(min-width: 64rem) 25vw, 50vw" />
             </div>
             <div className={styles.info}>
                 <div>

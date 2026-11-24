@@ -1,0 +1,20 @@
+.page {
+  margin-inline: var(--page-padding-inline);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  background-color: var(--color-surface-cream);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem 1rem;
+  max-width: 55rem;
+  margin-inline: auto;
+}
+
+@media (max-width: 576px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
