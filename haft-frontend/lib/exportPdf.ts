@@ -20,17 +20,17 @@ function drawLegend(pattern: PatternResult, title: string) {
     const ctx = canvas.getContext("2d")!;
 
     ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "#000";
-  ctx.textBaseline = "middle";
-  ctx.font = "600 34px system-ui, sans-serif";
-  ctx.fillText(title, 40, 45);
-  ctx.font = "20px system-ui, sans-serif";
-  ctx.fillText(
-    `${pattern.width} × ${pattern.height} ściegów, ${pattern.legend.length} kolorów`,
-    40,
-    85
+    ctx.fillStyle = "#000";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 34px system-ui, sans-serif";
+    ctx.fillText(title, 40, 45);
+    ctx.font = "20px system-ui, sans-serif";
+    ctx.fillText(
+      `${pattern.width} × ${pattern.height} ściegów, ${pattern.legend.length} kolorów`,
+      40,
+      85
   );
 
   rows.forEach((c, i) => {

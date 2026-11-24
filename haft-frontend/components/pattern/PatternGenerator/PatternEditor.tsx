@@ -11,6 +11,11 @@ import ChipGroup from "@/components/ui/ChipGroup/ChipGroup";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { downloadPatternPdf } from "@/lib/exportPdf";
 
+import { createPattern } from "@/lib/api/patterns";
+import { buildPatternImage, buildPatternData } from "@/lib/patternFiles";
+import { useState } from "react";
+import Link from "next/link";
+
 type PatternEditorProps = {
   bytes: Uint8Array;
   fileName: string;
@@ -23,6 +28,11 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
   const s = usePatternSettings(fileName);
   const { pattern, status, isError } = usePatternEngine(bytes, s.params);
   const { status: authStatus, openAuth } = useAuth();
+
+  const [isPublic, setIsPublic] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [savedId, setSavedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (pattern && canvasRef.current) {
@@ -39,12 +49,35 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
     downloadPatternPdf(pattern, s.title, bytes);
   }
 
-  function handleSave() {
-    if(authStatus !== "in") {
+    async function handleSave() {
+    if (authStatus !== "in") {
       openAuth("login");
       return;
     }
-    //zapis do backendu
+    if (!pattern) return;
+
+    setSaving(true);
+    setSaveMessage("");
+    try {
+     const result =  await createPattern(
+        {
+          title: s.title.trim() || "Bez tytułu",
+          visibility: isPublic ? "PUBLIC" : "PRIVATE",
+          canvasDensity: s.settings.densityPerInch,
+          canvasWidth: pattern.width,
+          canvasHeight: pattern.height,
+          colorCount: pattern.legend.length,
+        },
+        await buildPatternImage(pattern),
+        buildPatternData(pattern)
+      );
+      setSavedId(result.patternId);
+      setSaveMessage("Wzór został zapisany.");
+    } catch (err) {
+      setSaveMessage(err instanceof Error ? err.message : "Nie udało się zapisać wzoru.");
+    } finally {
+      setSaving(false);
+    }
   }
 
  return (
@@ -216,12 +249,18 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         </svg>
       </button>
       <p className={styles.finishTitle}>Koniec pracy?</p>
+
       <div className={styles.finishActions}>
-        <Button variant="normal">Zapisz</Button>
+        <Button variant="normal" onClick={handleSave} disabled={saving}>
+    {saving ? "Zapisuję…" : "Zapisz"}
+  </Button>
         <Button variant="normal" onClick={downloadPdf}>Pobierz PDF</Button>
         <Button variant="dismiss" onClick={() => finishRef.current?.close()}>Anuluj</Button>
       </div>
+      {saveMessage && <p role="status">{saveMessage}</p>}
+      {savedId && <Link href={`/patterns/${savedId}`}>Zobacz zapisany wzór</Link>}
     </dialog>
   </div>
+  
 );
 }
