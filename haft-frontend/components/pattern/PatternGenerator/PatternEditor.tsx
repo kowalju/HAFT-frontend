@@ -15,6 +15,7 @@ import { createPattern } from "@/lib/api/patterns";
 import { buildPatternImage, buildPatternData } from "@/lib/patternFiles";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type PatternEditorProps = {
   bytes: Uint8Array;
@@ -25,6 +26,7 @@ type PatternEditorProps = {
 export default function PatternEditor({ bytes, fileName, onCancel }: PatternEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const finishRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLDialogElement>(null);
   const s = usePatternSettings(fileName);
   const { pattern, status, isError } = usePatternEngine(bytes, s.params);
   const { status: authStatus, openAuth } = useAuth();
@@ -32,7 +34,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
   const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [savedId, setSavedId] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     if (pattern && canvasRef.current) {
@@ -62,7 +64,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
      const result =  await createPattern(
         {
           title: s.title.trim() || "Bez tytułu",
-          visibility: isPublic ? "PUBLIC" : "PRIVATE",
+          visibility: "PRIVATE",
           canvasDensity: s.settings.densityPerInch,
           canvasWidth: pattern.width,
           canvasHeight: pattern.height,
@@ -71,8 +73,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         await buildPatternImage(pattern),
         buildPatternData(pattern)
       );
-      setSavedId(result.patternId);
-      setSaveMessage("Wzór został zapisany.");
+      router.push("/gallery/private")
     } catch (err) {
       setSaveMessage(err instanceof Error ? err.message : "Nie udało się zapisać wzoru.");
     } finally {
@@ -96,7 +97,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         <TextField label="Tytuł" value={s.title} onChange={(e) => s.setTitle(e.target.value)} />
       </div>
 
-      <Button variant="dismiss" onClick={onCancel} className={styles.cancel}>
+      <Button variant="dismiss" onClick={() => cancelRef.current?.showModal()} className={styles.cancel}>
         Przerwij tworzenie
       </Button>
 
@@ -250,9 +251,9 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
       </button>
       <p className={styles.finishTitle}>Koniec pracy?</p>
        <label className={styles.check}>
-  <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-  Pokaż w galerii
-</label>       
+        <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+        Pokaż w galerii
+      </label>       
       <div className={styles.finishActions}>
         <Button variant="normal" onClick={handleSave} disabled={saving}>
     {saving ? "Zapisuję…" : "Zapisz"}
@@ -260,8 +261,27 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         <Button variant="normal" onClick={downloadPdf}>Pobierz PDF</Button>
         <Button variant="dismiss" onClick={() => finishRef.current?.close()}>Anuluj</Button>
       </div>
-      {saveMessage && <p role="status">{saveMessage}</p>}
-      {savedId && <Link href={`/patterns/${savedId}`}>Zobacz zapisany wzór</Link>}
+    </dialog>
+    <dialog ref={cancelRef} className={`${styles.finish} ${styles.confirm}`} aria-labelledby="cancel-title">
+      <button
+        type="button"
+        className={styles.finishClose}
+        aria-label="Zamknij"
+        onClick={() => cancelRef.current?.close()}
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        </svg>
+      </button>
+
+      <p id="cancel-title" className={styles.finishTitle}>
+        Czy na pewno chcesz przerwać tworzenie?
+      </p>
+
+      <div className={styles.confirmActions}>
+        <Button variant="dismiss" onClick={onCancel}>Tak</Button>
+        <Button variant="normal" onClick={() => cancelRef.current?.close()}>Nie</Button>
+      </div>
     </dialog>
   </div>
   

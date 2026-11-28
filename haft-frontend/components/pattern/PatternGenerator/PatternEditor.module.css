@@ -219,6 +219,26 @@
   gap: 1.5rem;
 }
 
+.confirm {
+  width: min(40rem, calc(100vw - 2rem));
+}
+
+.confirm .finishTitle {
+  font-size: var(--font-size-large);
+  margin-bottom: 1.5rem;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.confirmActions > * {
+  flex: 1;
+  max-width: 13rem;
+}
+
 
 @media (max-width: 800px) {
   .grid {

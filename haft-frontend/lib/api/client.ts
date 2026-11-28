@@ -13,18 +13,50 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function refreshAccessToken(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/auth/refresh", { method: "POST" });
+    if (!res.ok) return false;
+    const data = await res.json();
+    accessToken = data.accessToken;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+function refreshOnce() {
+  refreshPromise ??= refreshAccessToken().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+}
+
+function send(path: string, options: RequestInit) {
   const headers = new Headers(options.headers);
 
   if (typeof options.body === "string" && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-
   if (accessToken) {
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
+  return fetch(path, { ...options, headers });
+}
 
-  const res = await fetch(path, { ...options, headers });
+export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const hadToken = accessToken !== null;
+  let res = await send(path, options);
+
+  if (
+    hadToken &&
+    (res.status === 401 || res.status === 403) &&
+    !path.startsWith("/api/auth/") &&
+    (await refreshOnce())
+  ) {
+    res = await send(path, options);
+  }
 
   if (!res.ok) {
     let message = "Coś poszło nie tak. Spróbuj ponownie.";
@@ -32,6 +64,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
       const data = await res.json();
       if (data?.message) message = data.message;
     } catch {
+      
     }
     throw new ApiError(message, res.status);
   }
@@ -39,6 +72,5 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (res.status === 204) {
     return undefined as T;
   }
-
   return res.json() as Promise<T>;
 }
