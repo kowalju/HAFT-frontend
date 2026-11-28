@@ -9,8 +9,8 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   signUp: (data: { email: string; password: string; firstName: string; lastName: string;}) => Promise<void>;
-  modal: "login" | "register" | null;
-  openAuth: (mode: "login" | "register") => void;
+  modal: "login" | "register" | "reset" | null;
+  openAuth: (mode: "login" | "register" | "reset") => void;
   closeAuth: () => void;
   user: BasicUserInfo | null;
 };
@@ -29,7 +29,7 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [status, setStatus] = useState<"loading" | "in" | "out">("loading");
-  const [modal, setModal] = useState<"login" | "register" | null>(null);
+  const [modal, setModal] = useState<"login" | "register" | "reset" | null>(null);
   const [user, setUser] = useState<BasicUserInfo | null>(null);
 
   useEffect(() => {

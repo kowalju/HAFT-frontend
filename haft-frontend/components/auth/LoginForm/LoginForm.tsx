@@ -12,7 +12,7 @@ import styles from "@/components/auth/AuthForm.module.css"
 type LoginFormProps = { onSuccess?: () => void };
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
-    const { signIn } = useAuth();
+    const { signIn, openAuth } = useAuth();
     const router = useRouter();
 
     const [email, setEmail] = useState("");
@@ -44,7 +44,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
             <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <div className={styles.passwordBlock}>
                 <TextField label="Hasło" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                <button type="button" className={styles.forgot} disabled>Nie pamiętam hasła</button>
+                <button type="button" className={styles.forgot} onClick={() => openAuth("reset")}>Nie pamiętam hasła</button>
             </div>
             {error && <p role="alert" className={styles.error}>{error}</p>}
             <Button variant="normal" type="submit" disabled={busy}>

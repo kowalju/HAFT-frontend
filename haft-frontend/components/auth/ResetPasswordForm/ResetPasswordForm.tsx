@@ -1,0 +1,29 @@
+"use client"
+
+import { use, useState, type FormEvent } from "react";
+import TextField from "@/components/ui/TextField/TextField";
+import Button from "@/components/ui/Button/Button";
+import styles from "@/components/auth/AuthForm.module.css"
+
+export default function ResetPasswordForm() {
+    const [email, setEmail] = useState("");
+    const [sent, setSent] = useState(false);
+
+    function handleSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        //tu logika resetu
+        setSent(true);
+    }
+
+    if (sent) {
+        return <p className={styles.info}>Jeśli konto istnieje, wysłaliśmy link na {email}.</p>
+    }
+
+    return (
+        <form onSubmit={handleSubmit} className={styles.form}>
+            <p className={styles.info}>Na twój adres zostanie wysłany e-mial, który pozwala na zmianę hasła do konta</p>
+            <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Button variant="normal" type="submit">Wyślij</Button>
+        </form>
+    );
+}

@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import LoginForm from "@/components/auth/LoginForm/LoginForm";
 import RegisterForm from "@/components/auth/RegisterForm/RegisterForm";
 import styles from "./AuthModal.module.css";
+import ResetPasswordForm from "../ResetPasswordForm/ResetPasswordForm";
 
 export default function AuthModal() {
   const { modal, openAuth, closeAuth } = useAuth();
@@ -61,6 +62,12 @@ export default function AuthModal() {
               Zaloguj się
             </button>
           </p>
+        </>
+      )}
+      {modal === "reset" && (
+        <>
+        <h2 id="auth-title" className={styles.title}>Resetuj hasło</h2>
+        <ResetPasswordForm />
         </>
       )}
     </dialog>
