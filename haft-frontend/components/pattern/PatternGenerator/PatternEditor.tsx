@@ -94,7 +94,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
       </div>
 
       <div className={styles.title}>
-        <TextField label="Tytuł" value={s.title} onChange={(e) => s.setTitle(e.target.value)} />
+        <TextField label="Tytuł" labelBackgroundColor="var(--color-surface-cream)" value={s.title} onChange={(e) => s.setTitle(e.target.value)} />
       </div>
 
       <Button variant="dismiss" onClick={() => cancelRef.current?.showModal()} className={styles.cancel}>

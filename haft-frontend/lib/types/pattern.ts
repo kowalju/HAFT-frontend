@@ -1,5 +1,5 @@
 export type Pattern = {
-  id: string;
+  id: number;
   imageUrl: string;
   title: string;
   author: string;

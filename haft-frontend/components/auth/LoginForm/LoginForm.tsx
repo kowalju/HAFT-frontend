@@ -41,9 +41,9 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
     return (
         <form onSubmit={handleSubmit} className={styles.form}>
-            <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <TextField label="E-mail" labelBackgroundColor="var( --color-surface-highlight)" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <div className={styles.passwordBlock}>
-                <TextField label="Hasło" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <TextField label="Hasło" labelBackgroundColor="var( --color-surface-highlight)" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
                 <button type="button" className={styles.forgot} onClick={() => openAuth("reset")}>Nie pamiętam hasła</button>
             </div>
             {error && <p role="alert" className={styles.error}>{error}</p>}

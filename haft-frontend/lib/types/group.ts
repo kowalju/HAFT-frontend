@@ -1,0 +1,1 @@
+export type Group = { id: string, name: string, members: number, avatarUrl: string | null};

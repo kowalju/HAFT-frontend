@@ -1,6 +1,6 @@
 "use client"
 
-import { use, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import TextField from "@/components/ui/TextField/TextField";
 import Button from "@/components/ui/Button/Button";
 import styles from "@/components/auth/AuthForm.module.css"
@@ -22,7 +22,7 @@ export default function ResetPasswordForm() {
     return (
         <form onSubmit={handleSubmit} className={styles.form}>
             <p className={styles.info}>Na twój adres zostanie wysłany e-mial, który pozwala na zmianę hasła do konta</p>
-            <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <TextField label="E-mail" labelBackgroundColor="var( --color-surface-highlight)" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <Button variant="normal" type="submit">Wyślij</Button>
         </form>
     );

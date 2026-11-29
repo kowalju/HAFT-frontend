@@ -44,11 +44,11 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
     return (
         <form onSubmit={handleSubmit} className={styles.form}>
-            <TextField label="Imię" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-            <TextField label="Nazwisko" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
-            <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            <TextField label="Hasło" type="password" required value={password} autoComplete="new-password" minLength={5} onChange={(e) => setPassword(e.target.value)} />    
-            <TextField label="Powtórz hasło" type="password" required value={repeat} autoComplete="new-password" onChange={(e) => setRepeat(e.target.value)} /> 
+            <TextField label="Imię" labelBackgroundColor="var( --color-surface-highlight)" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <TextField label="Nazwisko" labelBackgroundColor="var( --color-surface-highlight)" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
+            <TextField label="E-mail" labelBackgroundColor="var( --color-surface-highlight)" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <TextField label="Hasło" labelBackgroundColor="var( --color-surface-highlight)" type="password" required value={password} autoComplete="new-password" minLength={5} onChange={(e) => setPassword(e.target.value)} />    
+            <TextField label="Powtórz hasło" labelBackgroundColor="var( --color-surface-highlight)" type="password" required value={repeat} autoComplete="new-password" onChange={(e) => setRepeat(e.target.value)} /> 
             {error && <p role="alert" className={styles.error}>{error}</p>}
             <Button variant="normal" type="submit" disabled={busy}>
                 {busy ? "Tworzenie..." : "Utwórz konto"}
