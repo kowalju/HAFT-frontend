@@ -1,6 +1,6 @@
 .page {
   margin-inline: var(--page-padding-inline);
-  padding: 1.5rem;
+  padding: 0 1.5rem 1.5rem;
   border-radius: var(--border-radius);
   background-color: var(--color-surface-cream);
 }

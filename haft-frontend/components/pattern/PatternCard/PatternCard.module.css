@@ -37,3 +37,16 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+.pictureButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.pictureButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
