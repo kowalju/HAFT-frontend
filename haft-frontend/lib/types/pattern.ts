@@ -4,3 +4,12 @@ export type Pattern = {
   title: string;
   author: string;
 };
+
+export type LibraryPattern = {
+  id: string;
+  title: string;
+  url: string;
+  ownerName: string;
+  visibility: "PUBLIC" | "PRIVATE";
+  saved: boolean;
+};

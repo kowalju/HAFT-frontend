@@ -36,6 +36,8 @@ export type PatternPage = {
   }
 }
 
+export type Visibility = "PUBLIC" | "PRIVATE";
+
 export function getPattern(id: string) {
   return apiFetch<PatternDetails>(`/api/patterns/${id}`);
 }
@@ -53,4 +55,15 @@ export function createPattern(metadata: CreatePatternMetadata, patternPng: Blob,
     method: "POST",
     body: form,
   });
+}
+
+export function changePatternVisability(id: string, visibility: Visibility) {
+  return apiFetch<unknown>(`/api/patterns/patch/visibility/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ visibility }),
+  });
+}
+
+export function deletePattern(id: string) {
+  return apiFetch<unknown>(`/api/patterns/delete/${id}`, { method: "DELETE" });
 }
