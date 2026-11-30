@@ -6,7 +6,9 @@
   border-radius: var(--border-radius);
   background-color: var(--color-background);
 }
-
+.cardFull {
+  padding: 0;
+}
 .top {
   display: flex;
   align-items: center;
@@ -45,6 +47,66 @@
   margin: 0;
   font-size: var(--font-size-small);
   font-weight: 300;
+}
+
+.groupLink {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 400;
+}
+.groupLink:hover { text-decoration: underline; }
+.more {
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.image {
+  display: block;
+  width: 90%;
+  margin-inline: auto;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--color-text-grey);
+  justify-content: flex-end;
+}
+.footerFull {
+  padding-top: 0;
+  padding-bottom: 0.6rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--color-text-grey);
+}
+.addComment {
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  
+  font: inherit;
+  font-weight: 200;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 200;
+  cursor: pointer;
 }
 
 @media (max-width: 576px) {

@@ -7,3 +7,10 @@ export type InvitesAndFriends = { invites: FriendshipInfo[], friends: Friendship
 export function getFriends() {
     return apiFetch<InvitesAndFriends>("api/friend/list");
 }
+
+export function sendFriendRequest(receiverId: string) {
+  return apiFetch<{ message: string }>("/api/friend/request", {
+    method: "POST",
+    body: JSON.stringify({ receiverId }),
+  });
+}

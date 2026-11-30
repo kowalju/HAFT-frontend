@@ -1,0 +1,26 @@
+.admin {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--border-radius);
+  background-color: var(--color-background);
+}
+.adminLabel {
+  margin-right: auto;
+  color: var(--color-text-grey);
+  font-weight: 200;
+}
+.adminAvatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: #D9D9D9;
+}
+.adminName{
+    font-weight: 200;
+}
+.empty {
+  color: var(--color-text-grey);
+  text-align: center;
+}

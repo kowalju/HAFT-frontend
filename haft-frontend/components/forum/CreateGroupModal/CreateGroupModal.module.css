@@ -1,0 +1,41 @@
+.title {
+  margin: 0 0 1.75rem;
+  text-align: center;
+  font-family: var(--font-family-lora);
+  font-size: var(--font-size-large);
+  font-weight: 400;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: 2rem;
+}
+.form > :first-child {
+  align-self: stretch;
+}
+.avatar {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.fileButton {
+  padding: 0.6rem 2.5rem;
+  border-radius: var(--border-radius);
+  background-color: var(--color-primary);
+  color: var(--color-text-light);
+  font-size: var(--font-size-small);
+  font-weight: 200;
+  cursor: pointer;
+}
+.submit {
+  align-self: stretch;
+}

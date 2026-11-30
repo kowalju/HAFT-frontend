@@ -3,4 +3,5 @@ export type Comment = {
     author: string;
     date: string;
     content: string;
+    replies?: Comment[];
 }

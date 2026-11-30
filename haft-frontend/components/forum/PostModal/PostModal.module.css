@@ -1,0 +1,31 @@
+.addComment {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-text-grey);
+  border-radius: var(--border-radius);
+}
+.textarea {
+  border: 0;
+  background: none;
+  font: inherit;
+  resize: vertical;
+  outline: none;
+  font-weight: 200;
+}
+.textarea::placeholder { color: var(--color-text-grey); }
+.publish {
+  align-self: flex-end;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 200;
+}
+.comments {
+  margin: 0;
+  padding: 0;
+}

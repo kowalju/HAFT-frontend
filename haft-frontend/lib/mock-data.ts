@@ -12,20 +12,25 @@ export const pattern: Pattern[] = [
 
 export const posts: Post[] = [
   {
-    id: 1,
+    id: "p1",
     author: "John Doe",
     date: "27.04.2026",
     title: "Lorem ipsum dolor sit amet",
     content:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    group: { id: "g1", name: "Lorem ipsum" },
+    comments: 2137,
+    likes: 2137,
   },
   {
-    id: 2,
+    id: "p2",
     author: "John Doe",
     date: "27.04.2026",
     title: "Lorem ipsum dolor sit amet",
-    content:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    content: "",
+    imageUrl: "/kitty.jpg",
+    comments: 2137,
+    likes: 2137,
   },
 ];
 
@@ -50,4 +55,22 @@ export const libraryPattern: LibraryPattern[] = [
   { id: "m2", title: "Wzór 2", url: "/kitty.jpg", ownerName: "Ja", visibility: "PRIVATE", saved: false },
   { id: "m3", title: "Wzór 3", url: "/kitty.jpg", ownerName: "John Doe", visibility: "PUBLIC", saved: true },
   { id: "m4", title: "Wzór 4", url: "/kitty.jpg", ownerName: "Ja", visibility: "PRIVATE", saved: false },
+];
+
+export const postComments: Comment[] = [
+  {
+    id: "pc1",
+    author: "John Doe",
+    date: "27.04.2026",
+    content: "Lo rem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  },
+  {
+    id: "pc2",
+    author: "John Doe",
+    date: "27.04.2026",
+    content: "😍❤️❤️❤️",
+    replies: [
+      { id: "pc3", author: "John Doe", date: "27.04.2026", content: "❤️❤️❤️" },
+    ],
+  },
 ];

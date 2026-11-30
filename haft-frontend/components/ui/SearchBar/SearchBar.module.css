@@ -1,0 +1,28 @@
+.box {
+  display: flex;
+  align-items: center;
+  border-radius: var(--border-radius);
+  background-color: var(--color-surface-highlight);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 1rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+.input::placeholder { color: var(--color-text-grey); }
+.icon {
+  display: grid;
+  place-items: center;
+  margin-right: 0.6rem;
+  padding: 0.15rem 0 0.15rem 0.6rem;
+  border: 0;
+  border-left: 1px solid var(--color-primary);
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}

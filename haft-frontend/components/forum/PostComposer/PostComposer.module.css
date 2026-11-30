@@ -1,0 +1,47 @@
+.composer {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--color-text-grey);
+  border-radius: var(--border-radius);
+  background-color: var(--color-background);
+}
+.textarea {
+  border: 0;
+  background: none;
+  font: inherit;
+  resize: vertical;
+  outline: none;
+  font-weight: 200;
+}
+.textarea::placeholder { color: var(--color-text-grey); }
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.attach {
+  display: grid;
+  cursor: pointer;
+}
+.fileName {
+  color: var(--color-text-grey);
+  font-size: var(--font-size-xs);
+ 
+}
+.publish {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-grey);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 200;
+}
