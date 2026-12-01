@@ -5,6 +5,7 @@ export type SavedPattern = {
     title: string;
     pattern: PatternResult;
     imageBytes: Uint8Array;
+    density: number;
 }
 
 export async function loadSavedPattern(id: string): Promise<SavedPattern> {
@@ -30,5 +31,6 @@ export async function loadSavedPattern(id: string): Promise<SavedPattern> {
         title: details.title,
         pattern,
         imageBytes: new Uint8Array(await imageRes.arrayBuffer()),
+        density: details.canvasDensity,
     };
 }

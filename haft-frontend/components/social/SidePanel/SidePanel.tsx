@@ -6,9 +6,11 @@ import { getFriends, type FriendshipInfo } from "@/lib/api/friends";
 import { groups } from "@/lib/mock-data"; 
 import styles from "@/components/social/SidePanel/SidePanel.module.css";
 import Image from "next/image";
+import { useChat } from "@/lib/chat/ChatContext";
 
 export default function SidePanel() {
     const [friends, setFriends] = useState<FriendshipInfo[]>([]);
+    const { openChat } = useChat();
 
     useEffect(() => {
         getFriends()
@@ -22,11 +24,13 @@ export default function SidePanel() {
             <ul className={styles.list}>
                 {friends.length === 0 && <li className={styles.empty}>Brak znajomych</li>}
                 {friends.map(({ friendshipId, friend }) => (
-                <li key={friendshipId} className={styles.row}>
-                    <span className={styles.avatar} />
-                    <span className={styles.name}>{friend.firstName} {friend.lastName}</span>
-                    <span className={styles.dot} />
-                </li>
+                <li key={friendshipId}>
+                    <button type="button" className={styles.row} onClick={() => openChat(friend)}>
+                        <span className={styles.avatar} />
+                        <span className={styles.name}>{friend.firstName} {friend.lastName}</span>
+                        <span className={styles.dot} />
+                    </button>
+                    </li>
                 ))}
             </ul>
 

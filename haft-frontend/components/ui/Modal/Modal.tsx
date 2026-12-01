@@ -7,7 +7,7 @@ type ModalProps = {
     open: boolean;
     onClose: () => void;
     labelledBy?: string;
-    variant?: "forum" | "content";
+    variant?: "forum" | "content" | "bare";
     children: ReactNode;
     showClose?: boolean;
 };

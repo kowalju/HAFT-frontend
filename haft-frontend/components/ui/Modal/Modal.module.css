@@ -33,3 +33,11 @@
   color: inherit;
   cursor: pointer;
 }
+
+.bare {
+  width: min(38rem, calc(100vw - 2rem));
+  background-color: var(--color-background);
+}
+.bare .inner {
+  padding: 0;
+}
