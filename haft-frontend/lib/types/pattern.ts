@@ -3,6 +3,7 @@ export type Pattern = {
   imageUrl: string;
   title: string;
   author: string;
+  liked?: boolean;
 };
 
 export type LibraryPattern = {

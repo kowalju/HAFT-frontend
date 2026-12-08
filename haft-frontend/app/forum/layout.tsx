@@ -8,10 +8,12 @@ import Button from "@/components/ui/Button/Button";
 import styles from "./forum.module.css";
 import { useState } from "react";
 import CreateGroupModal from "@/components/forum/CreateGroupModal/CreateGroupModal";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export default function ForumLayout({ children }: { children: ReactNode }) {
     const router = useRouter();
     const [createOpen, setCreateOpen] = useState(false);
+    const { status, openAuth } = useAuth();
 
     function handleSearch(query: string) {
         if (!query) return;
@@ -27,7 +29,16 @@ export default function ForumLayout({ children }: { children: ReactNode }) {
 
             <section className={styles.content}>
                 <SearchBar onSearch={handleSearch} />
-                {children}
+                {status === "loading" && <p>Wczytuję…</p>}
+                {status === "out" && (
+                <p className={styles.loginInfo}>
+                    Forum jest dostępne po zalogowaniu.{" "}
+                    <button type="button" className={styles.loginLink} onClick={() => openAuth("login")}>
+                    Zaloguj się
+                    </button>
+                </p>
+                )}
+                {status === "in" && children}
             </section>
             <CreateGroupModal open={createOpen} onClose={() => setCreateOpen(false)} />
         </main>

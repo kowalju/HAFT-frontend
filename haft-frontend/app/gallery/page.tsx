@@ -7,7 +7,7 @@ import { getPatterns, type PatternPage } from "@/lib/api/patterns";
 import styles from "./gallery.module.css"
 import GalleryToolbar from "@/components/gallery/GalleryToolbar/GalleryToolbar";
 import PatternModal from "@/components/pattern/PatternModal/PatternModal";
-import type { BasicPatternInfo } from "@/lib/api/patterns";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export default function GalleryPage() {
     const [page, setPage] = useState(0);
@@ -16,9 +16,12 @@ export default function GalleryPage() {
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<string | null>(null);
     const [search, setSearch] = useState("");
-    const [selected, setSelected] = useState<BasicPatternInfo | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const selected = data?.content.find((p) => p.id === selectedId) ?? null;
+    const { status } = useAuth();
 
     useEffect(() => {
+        if (status === "loading") return;
         let cancelled = false;
         setLoading(true);
         setError("");
@@ -37,11 +40,29 @@ export default function GalleryPage() {
         return () => {
             cancelled = true;
         };
-    }, [page]);
+    }, [page, status]);
 
     const visible = (data?.content ?? []).filter((p) =>
       p.title.toLowerCase().includes(search.toLowerCase())
     );
+
+    function handleLike(id: string, liked: boolean, likes: number) {
+  setData((prev) => prev && {
+    ...prev,
+    content: prev.content.map((p) =>
+      p.id === id
+        ? {
+            ...p,
+            interactions: {
+              ...p.interactions,
+              myReaction: liked ? "LOVE" : null,
+              reactions: { ...p.interactions.reactions, LOVE: likes },
+            },
+          }
+        : p
+    ),
+  });
+}
 
     return (
       <main className={styles.page}>
@@ -60,8 +81,15 @@ export default function GalleryPage() {
         {visible.map((p) => (
           <PatternCard
             key={p.id}
-            pattern={{ id: p.id, title: p.title, author: p.ownerName, imageUrl: p.url }}
-            onOpen={() => setSelected(p)}
+            pattern={{
+              id: p.id,
+              title: p.title,
+              author: p.ownerName,
+              imageUrl: p.url,
+              liked: p.interactions.myReaction === "LOVE",
+            }}
+            onOpen={() => setSelectedId(p.id)}
+            onLikeChange={handleLike}
           />
         ))}
       </div>
@@ -76,7 +104,12 @@ export default function GalleryPage() {
           }}
         />
       )}
-      <PatternModal pattern={selected} onClose={() => setSelected(null)} />
+      <PatternModal
+  key={selectedId ?? "none"}
+  pattern={selected}
+  onClose={() => setSelectedId(null)}
+  onLikeChange={handleLike}
+/>
     </main>
   );
 }

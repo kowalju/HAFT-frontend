@@ -249,11 +249,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
           <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
         </svg>
       </button>
-      <p className={styles.finishTitle}>Koniec pracy?</p>
-       <label className={styles.check}>
-        <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-        Pokaż w galerii
-      </label>       
+      <p className={styles.finishTitle}>Koniec pracy?</p>      
       <div className={styles.finishActions}>
         <Button variant="normal" onClick={handleSave} disabled={saving}>
     {saving ? "Zapisuję…" : "Zapisz"}

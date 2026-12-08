@@ -1,0 +1,58 @@
+import { apiFetch } from "./client";
+import type { BasicUserInfo } from "./users";
+import type { InteractionStats } from "./interactions";
+import type { Post } from "@/lib/types/post";
+import { formatDate, fullName } from "@/lib/format";
+
+export type PostInfo = {
+  id: string;
+  author: BasicUserInfo;
+  group: { id: string; name: string } | null;
+  content: string | null;
+  imgUrl: string | null;
+  postedAt: string;
+  editedAt: string | null;
+  interactions: InteractionStats;
+};
+
+export type PostSlice = { posts: PostInfo[]; hasNext: boolean };
+
+export function getFeed(page = 0, size = 20) {
+  return apiFetch<PostSlice>(`/api/posts?page=${page}&size=${size}`);
+}
+
+export function getGroupPosts(groupId: string, page = 0, size = 20) {
+  return apiFetch<PostSlice>(`/api/posts/group/${groupId}?page=${page}&size=${size}`);
+}
+
+export function getPost(id: string) {
+  return apiFetch<PostInfo>(`/api/posts/${id}`);
+}
+
+export function createPost(content: string, image: File | null, groupId?: string) {
+  const form = new FormData();
+  const metadata = { content: content || null, groupId: groupId ?? null };
+  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+  if (image) form.append("img", image);
+  return apiFetch<{ postId: string }>("/api/posts/create", { method: "POST", body: form });
+}
+
+export function deletePost(id: string) {
+  return apiFetch<void>(`/api/posts/${id}`, { method: "DELETE" });
+}
+
+export function toPost(p: PostInfo): Post {
+  return {
+    id: p.id,
+    authorId: p.author.id,
+    author: fullName(p.author),
+    date: formatDate(p.postedAt),
+    title: "",
+    content: p.content ?? "",
+    group: p.group ?? undefined,
+    imageUrl: p.imgUrl ?? undefined,
+    comments: p.interactions.commentCount,
+    likes: p.interactions.reactions.LOVE ?? 0,
+    liked: p.interactions.myReaction === "LOVE",
+  };
+}

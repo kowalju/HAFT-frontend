@@ -1,22 +1,32 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import type { Post } from "@/lib/types/post";
 import styles from "./PostCard.module.css";
+import { react, unreact } from "@/lib/api/interactions";
 
 type PostCardProps = {
   post: Post;
   variant?: "preview" | "forum" | "full";
   onOpen?: () => void;
+  onLikeChange?: (postId: string, liked: boolean, likes: number) => void;
 };
 
-export default function PostCard({ post, variant = "preview", onOpen }: PostCardProps) {
-  const [liked, setLiked] = useState(false);
+export default function PostCard({ post, variant = "preview", onOpen, onLikeChange }: PostCardProps) {
+  const liked = post.liked ?? false;
+  const likes = post.likes ?? 0;
   const isForum = variant === "forum";
   const isFull = variant === "full";
   const showExtras = isForum || isFull;
-  const likes = (post.likes ?? 0) + (liked ? 1 : 0);
+
+  async function toggleLike() {
+  try {
+    const res = liked ? await unreact("posts", post.id) : await react("posts", post.id);
+    onLikeChange?.(post.id, res.myReaction === "LOVE", res.counts.LOVE ?? 0);
+  } catch {
+  }
+}
+  
 
   return (
     <article className={`${styles.card} ${isFull ? styles.cardFull : ""}`}>
@@ -24,7 +34,9 @@ export default function PostCard({ post, variant = "preview", onOpen }: PostCard
         <div className={styles.avatar} aria-hidden="true" />
         <div className={styles.heading}>
           <p className={styles.meta}>
-            {post.author}
+            {post.authorId ? (
+              <Link href={`/forum/users/${post.authorId}`} className={styles.groupLink}>{post.author}</Link>
+            ) : post.author}
             {post.group && (
               <>
                 {" "}<strong>na grupie</strong>{" "}
@@ -63,7 +75,7 @@ export default function PostCard({ post, variant = "preview", onOpen }: PostCard
           </button>
           <button type="button" className={styles.counter}
             aria-label={liked ? "Cofnij polubienie" : "Polub post"}
-            aria-pressed={liked} onClick={() => setLiked((l) => !l)}>
+            aria-pressed={liked} onClick={toggleLike}>
             {likes}
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
               <path d="M12 20.5s-7.5-4.4-9.3-9.1C1.5 8.2 3.5 4.8 6.9 4.8c2.1 0 3.6 1.2 5.1 2.9 1.5-1.7 3-2.9 5.1-2.9 3.4 0 5.4 3.4 4.2 6.6-1.8 4.7-9.3 9.1-9.3 9.1z"

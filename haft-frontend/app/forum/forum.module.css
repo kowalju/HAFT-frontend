@@ -26,6 +26,16 @@
   flex-direction: column;
   gap: 1rem;
 }
+.loginInfo { text-align: center; }
+.loginLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 @media (max-width: 900px) {
   .page { grid-template-columns: 1fr; }

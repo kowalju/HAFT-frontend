@@ -3,12 +3,10 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import PostCard from "@/components/forum/PostCard/PostCard";
-import PostModal from "@/components/forum/PostModal/PostModal";
 import { searchUsers } from "@/lib/api/users";
 import type { BasicUserInfo } from "@/lib/api/users";
-import { groups, posts } from "@/lib/mock-data";
 import styles from "./search.module.css";
+import { searchGroups, type GroupInfo } from "@/lib/api/groups";
 
 export default function SearchPage() {
   return (
@@ -23,7 +21,6 @@ function SearchResults() {
   const [users, setUsers] = useState<BasicUserInfo[]>([]);
   const [hasNext, setHasNext] = useState(false);
   const [page, setPage] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     setUsers([]);
@@ -43,13 +40,16 @@ function SearchResults() {
     return () => { cancelled = true; };
   }, [q, page]);
 
-  const lower = q.toLowerCase();
-  //grupy i posty z API
-  const foundGroups = groups.filter((g) => g.name.toLowerCase().includes(lower));
-  const foundPosts = posts.filter(
-    (p) => p.title.toLowerCase().includes(lower) || p.content.toLowerCase().includes(lower)
-  );
-  const selected = foundPosts.find((p) => p.id === selectedId) ?? null;
+  const [foundGroups, setFoundGroups] = useState<GroupInfo[]>([]);
+
+useEffect(() => {
+  if (!q) return;
+  let cancelled = false;
+  searchGroups(q)
+    .then((res) => { if (!cancelled) setFoundGroups(res.groups); })
+    .catch(() => { if (!cancelled) setFoundGroups([]); });
+  return () => { cancelled = true; };
+}, [q]);
 
   return (
     <>
@@ -89,12 +89,6 @@ function SearchResults() {
           ))}
         </ul>
       </section>
-
-      {foundPosts.map((p) => (
-        <PostCard key={p.id} post={p} variant="forum" onOpen={() => setSelectedId(p.id)} />
-      ))}
-
-      <PostModal post={selected} onClose={() => setSelectedId(null)} />
     </>
   );
 }

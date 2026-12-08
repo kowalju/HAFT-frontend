@@ -14,3 +14,17 @@ export function sendFriendRequest(receiverId: string) {
     body: JSON.stringify({ receiverId }),
   });
 }
+
+export function acceptFriendRequest(friendshipId: string) {
+  return apiFetch<{ status: string; friendshipId: string }>("/api/friend/accept", {
+    method: "POST",
+    body: JSON.stringify({ friendshipId }),
+  });
+}
+
+export function removeFriendship(friendshipId: string) {
+  return apiFetch<void>("/api/friend/remove", {
+    method: "DELETE",
+    body: JSON.stringify({ friendshipId }),
+  });
+}

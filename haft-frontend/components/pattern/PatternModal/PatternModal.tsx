@@ -3,20 +3,25 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button/Button";
 import type { BasicPatternInfo } from "@/lib/api/patterns";
-import { comments as mockComments  } from "@/lib/mock-data";
-import type { Comment } from "@/lib/types/comment";
 import styles from "./PatternModal.module.css";
+import { react, unreact } from "@/lib/api/interactions";
+import { useComments } from "@/lib/useComments";
+import { useAuth } from "@/lib/auth/AuthContext";
+import CommentItem from "@/components/forum/CommentItem/CommentItem";
 
 type PatternModalProps = {
     pattern: BasicPatternInfo | null;
     onClose: () => void;
+    onLikeChange?: (patternId: string, liked: boolean, likes: number) => void;
 }
 
-export default function PatternModal({ pattern, onClose }: PatternModalProps) {
+export default function PatternModal({ pattern, onClose , onLikeChange }: PatternModalProps) {
     const ref = useRef<HTMLDialogElement>(null);
-    const [comments, setComments] = useState<Comment[]>(mockComments);
     const [newComment, setNewComment] = useState("");
-    const [liked, setLiked] = useState(false);
+    const { status } = useAuth();
+    const { comments, error, add, reply } = useComments("patterns", status === "in" ? pattern?.id ?? null : null);
+    const [liked, setLiked] = useState(pattern?.interactions.myReaction === "LOVE");
+    const [likes, setLikes] = useState(pattern?.interactions.reactions.LOVE ?? 0);
     const [saved, setSaved] = useState(false);
 
     useEffect(() => {
@@ -26,28 +31,27 @@ export default function PatternModal({ pattern, onClose }: PatternModalProps) {
         if (!pattern && dialog.open) dialog.close();
     }, [pattern]);
 
-    function handleComment(e: FormEvent<HTMLFormElement>) {
+    async function handleComment(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!newComment.trim()) return;
-        //wysyłanie komentarza do api
-        setComments ((prev) => [
-            ...prev,
-            {
-                id: crypto.randomUUID(),
-                author: "Ty",
-                date: new Date().toLocaleDateString("pl-PL"),
-                content: newComment.trim(),
-            },
-        ]);
+        await add(newComment.trim());
         setNewComment("");
-    }
+        }
+    
+        async function toggleLike() {
+            if (!pattern) return;
+            try {
+                const res = liked ? await unreact("patterns", pattern.id) : await react("patterns", pattern.id);
+                setLiked(res.myReaction === "LOVE");
+                setLikes(res.counts.LOVE ?? 0);
+                onLikeChange?.(pattern.id, res.myReaction === "LOVE", res.counts.LOVE ?? 0);
+            } catch {
+            }
+            }
 
     function handleBackdropClick(e: React.MouseEvent<HTMLDialogElement>) {
         if (e.target === e.currentTarget) onClose();
     }
-
-    const likes = 2137 + (liked ? 1 : 0);
-    //liczba polubień
 
     return (
         <dialog ref={ref} className={styles.dialog} onClose={onClose} onClick={handleBackdropClick} aria-labelledby="pattern-title">
@@ -67,22 +71,12 @@ export default function PatternModal({ pattern, onClose }: PatternModalProps) {
                             <button type="button" className={styles.more} aria-label="Więcej opcji">•••</button>
                         </header>
 
+                        {status !== "in" && <p className={styles.commentText}>Zaloguj się, aby zobaczyć komentarze.</p>}
+                        {error && <p role="alert" className={styles.commentText}>{error}</p>}
+
                         <ul className={styles.comments}>
                             {comments.map((c) => (
-                                <li key={c.id} className={styles.comment}>
-                                    <span className={styles.avatar} />
-                                    <div className={styles.commentBody}>
-                                        <div className={styles.commentTop}>
-                                            <span className={styles.commentAuthor}>{c.author}</span>
-                                            <span>{c.date}</span>
-                                        </div>
-                                        <p className={styles.commentText}>{c.content}</p>
-                                        <div className={styles.commentActions}>
-                                            <button type="button" className={styles.link}>Zgłoś komentarz</button>
-                                            <button type="button" className={styles.link}>Odpowiedz</button>
-                                        </div>
-                                    </div>
-                                </li>
+                            <CommentItem key={c.id} comment={c} onReply={reply} />
                             ))}
                         </ul>
 
@@ -110,7 +104,7 @@ export default function PatternModal({ pattern, onClose }: PatternModalProps) {
                             <span className={styles.likes}>{likes}</span>
                             <button type="button" className={styles.iconButton}
                             aria-label={liked ? "Cofnij polubienie" : "Polub wzór"}
-                            aria-pressed={liked} onClick={() => setLiked((l) => !l)}>
+                            aria-pressed={liked} onClick={toggleLike}>
                             <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
                                 <path
                                 d="M12 20.5s-7.5-4.4-9.3-9.1C1.5 8.2 3.5 4.8 6.9 4.8c2.1 0 3.6 1.2 5.1 2.9 1.5-1.7 3-2.9 5.1-2.9 3.4 0 5.4 3.4 4.2 6.6-1.8 4.7-9.3 9.1-9.3 9.1z"

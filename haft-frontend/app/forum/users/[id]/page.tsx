@@ -9,7 +9,7 @@ import { getUser, type BasicUserInfo } from "@/lib/api/users";
 import { sendFriendRequest } from "@/lib/api/friends";
 import { ApiError } from "@/lib/api/client";
 import { pattern as mockPatterns } from "@/lib/mock-data";
-import styles from "./user.module.css";
+import styles from "./users.module.css";
 
 type FriendStatus = "none" | "sending" | "sent" | "error";
 

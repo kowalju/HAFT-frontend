@@ -1,4 +1,5 @@
 import { apiFetch } from "./client";
+import type { InteractionStats } from "./interactions";
 
 export type CreatePatternMetadata = {
   title: string;
@@ -17,6 +18,7 @@ export type PatternDetails = {
   canvasWidth: number;
   canvasDensity: number;
   objectS3Url: { thumbnail: string; patternUrl: string };
+  interactions: InteractionStats;
 };
 
 export type BasicPatternInfo = {
@@ -24,6 +26,7 @@ export type BasicPatternInfo = {
   title: string;
   ownerName: string;
   url: string;
+  interactions: InteractionStats;
 }
 
 export type PatternPage = {
@@ -57,7 +60,7 @@ export function createPattern(metadata: CreatePatternMetadata, patternPng: Blob,
   });
 }
 
-export function changePatternVisability(id: string, visibility: Visibility) {
+export function changePatternVisibility(id: string, visibility: Visibility) {
   return apiFetch<unknown>(`/api/patterns/patch/visibility/${id}`, {
     method: "PATCH",
     body: JSON.stringify({ visibility }),
@@ -66,4 +69,8 @@ export function changePatternVisability(id: string, visibility: Visibility) {
 
 export function deletePattern(id: string) {
   return apiFetch<unknown>(`/api/patterns/delete/${id}`, { method: "DELETE" });
+}
+
+export function getMyPatterns(page = 0, size = 48) {
+  return apiFetch<PatternPage>(`/api/patterns/my?page=${page}&size=${size}&sort=createdAt,desc`);
 }

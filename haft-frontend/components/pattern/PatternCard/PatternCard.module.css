@@ -19,24 +19,6 @@
     justify-content: space-between;
     align-items: start;
 }
- .heart{
-    background: none;
-    border: none;
-    background-image: url(/mdi-light_heart.svg);
-    width: 2rem;
-    height: 2rem;
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
-    cursor: pointer;
-    padding: 0;
-    flex-shrink: 0
-
- }
- .heart:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
 
 .pictureButton {
   display: block;
@@ -49,4 +31,13 @@
 .pictureButton:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.like {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-main);
+  cursor: pointer;
 }

@@ -5,6 +5,9 @@ import Modal from "@/components/ui/Modal/Modal";
 import TextField from "@/components/ui/TextField/TextField";
 import Button from "@/components/ui/Button/Button";
 import styles from "./CreateGroupModal.module.css";
+import { useRouter } from "next/navigation";
+import { createGroup, notifyGroupsChanged } from "@/lib/api/groups";
+import { errorText } from "@/lib/format";
 
 type CreateGroupModalProps = {
   open: boolean;
@@ -23,6 +26,9 @@ export default function CreateGroupModal({ open, onClose }: CreateGroupModalProp
 function CreateGroupForm({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -30,12 +36,21 @@ function CreateGroupForm({ onDone }: { onDone: () => void }) {
     };
   }, [preview]);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    // TODO: utworzenie grupy w API, gdy backend doda grupy
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  if (!name.trim()) return;
+  setSending(true);
+  setError("");
+  try {
+    const group = await createGroup(name.trim());
+    notifyGroupsChanged();
     onDone();
+    router.push(`/forum/groups/${group.id}`);
+  } catch (err) {
+    setError(errorText(err, "Nie udało się utworzyć grupy."));
+    setSending(false);
   }
+}
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
@@ -50,7 +65,8 @@ function CreateGroupForm({ onDone }: { onDone: () => void }) {
         }} />
       <label htmlFor="group-avatar" className={styles.fileButton}>Wybierz zdjęcie z dysku</label>
 
-      <Button variant="normal" type="submit" className={styles.submit}>Utwórz grupę</Button>
+      <Button variant="normal" type="submit" className={styles.submit} disabled={sending}>Utwórz grupę</Button>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
     </form>
   );
 }

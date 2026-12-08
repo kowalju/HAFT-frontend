@@ -1,5 +1,6 @@
 export type Post = {
   id: string;
+  authorId?: string;
   author: string;
   date: string;
   title: string;
@@ -8,4 +9,5 @@ export type Post = {
   imageUrl?: string;
   comments?: number;
   likes?: number;
+  liked?:boolean;
 };
