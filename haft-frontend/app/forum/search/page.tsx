@@ -7,6 +7,8 @@ import { searchUsers } from "@/lib/api/users";
 import type { BasicUserInfo } from "@/lib/api/users";
 import styles from "./search.module.css";
 import { searchGroups, type GroupInfo } from "@/lib/api/groups";
+import { fullName } from "@/lib/format";
+import Avatar from "@/components/ui/Avatar/Avatar";
 
 export default function SearchPage() {
   return (
@@ -62,8 +64,8 @@ useEffect(() => {
           {users.map((u) => (
             <li key={u.id}>
               <Link href={`/forum/users/${u.id}`} className={styles.row}>
-                <span className={styles.avatar} />
-                {u.firstName} {u.lastName}
+                <Avatar url={u.avatarUrl} className={styles.avatar} />
+                {fullName(u)}
               </Link>
             </li>
           ))}
@@ -82,7 +84,7 @@ useEffect(() => {
           {foundGroups.map((g) => (
             <li key={g.id}>
               <Link href={`/forum/groups/${g.id}`} className={styles.row}>
-                <span className={styles.avatar} />
+                <Avatar url={g.avatarUrl} className={styles.avatar} />
                 {g.name}
               </Link>
             </li>

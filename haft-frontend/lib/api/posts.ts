@@ -3,13 +3,14 @@ import type { BasicUserInfo } from "./users";
 import type { InteractionStats } from "./interactions";
 import type { Post } from "@/lib/types/post";
 import { formatDate, fullName } from "@/lib/format";
+import { uploadMedia, type MediaInfo } from "./media";
 
 export type PostInfo = {
   id: string;
   author: BasicUserInfo;
   group: { id: string; name: string } | null;
   content: string | null;
-  imgUrl: string | null;
+  attachments: MediaInfo[];
   postedAt: string;
   editedAt: string | null;
   interactions: InteractionStats;
@@ -29,12 +30,16 @@ export function getPost(id: string) {
   return apiFetch<PostInfo>(`/api/posts/${id}`);
 }
 
-export function createPost(content: string, image: File | null, groupId?: string) {
-  const form = new FormData();
-  const metadata = { content: content || null, groupId: groupId ?? null };
-  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-  if (image) form.append("img", image);
-  return apiFetch<{ postId: string }>("/api/posts/create", { method: "POST", body: form });
+export async function createPost(content: string, image: File | null, groupId?: string) {
+  const mediaIds: string[] = [];
+  if (image) {
+    const media = await uploadMedia(image, "POST_ATTACHMENT");
+    mediaIds.push(media.id);
+  }
+  return apiFetch<{ postId: string }>("/api/posts/create", {
+    method: "POST",
+    body: JSON.stringify({ content: content || null, groupId: groupId ?? null, mediaIds }),
+  });
 }
 
 export function deletePost(id: string) {
@@ -46,11 +51,12 @@ export function toPost(p: PostInfo): Post {
     id: p.id,
     authorId: p.author.id,
     author: fullName(p.author),
+    avatarUrl: p.author.avatarUrl,
     date: formatDate(p.postedAt),
     title: "",
     content: p.content ?? "",
     group: p.group ?? undefined,
-    imageUrl: p.imgUrl ?? undefined,
+    imageUrl: p.attachments.find((a) => a.kind === "IMAGE")?.url,
     comments: p.interactions.commentCount,
     likes: p.interactions.reactions.LOVE ?? 0,
     liked: p.interactions.myReaction === "LOVE",

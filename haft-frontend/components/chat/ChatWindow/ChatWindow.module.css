@@ -16,7 +16,7 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
-.avatar { background-color: #D9D9D9; }
+.avatar { background-color: #D9D9D9; object-fit: cover;}
 .name { font-size: var(--font-size-small); }
 .dot {
   width: 0.55rem;

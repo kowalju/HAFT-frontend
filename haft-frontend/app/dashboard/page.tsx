@@ -6,6 +6,8 @@ import Button from "@/components/ui/Button/Button";
 import SidePanel from "@/components/social/SidePanel/SidePanel";
 import styles from "./dashboard.module.css"
 import Image from "next/image";
+import { fullName } from "@/lib/format";
+import EmailVerifyBanner from "@/components/account/EmailVerifyBanner/EmailVerifyBanner";
 
 export default function DashboardPage() {
     const { status, user, signOut, openAuth } = useAuth();
@@ -28,6 +30,7 @@ export default function DashboardPage() {
 
     return (
     <main className={styles.page}>
+        <EmailVerifyBanner />
         <SidePanel />
 
         <section className={styles.content}>
@@ -35,8 +38,8 @@ export default function DashboardPage() {
                 <Button variant="normal" className={styles.editButton} onClick={() => router.push("/dashboard/profile")}>Edytuj profil</Button>
             
                 <div className={styles.names}>
-                //nick
-                <p className={styles.fullName}>{user?.firstName} {user?.lastName}</p>    
+                {user?.username}
+                <p className={styles.fullName}>{user && fullName(user)}</p>  
                 </div>     
                 <Image
                     src={user?.avatarUrl ?? "/avatar.svg"}

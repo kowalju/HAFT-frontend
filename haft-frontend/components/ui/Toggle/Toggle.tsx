@@ -12,7 +12,7 @@ export default function Toggle({ checked, onChange, leftLabel, rightLabel }: Tog
         <label className={styles.wrapper}>
             <span>{leftLabel}</span>
             <input 
-            type="checkout"
+            type="checkbox"
             role="switch"
             className={styles.input}
             checked={checked}

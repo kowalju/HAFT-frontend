@@ -30,10 +30,10 @@ export function getGroup(id: string) {
   return apiFetch<GroupInfo>(`/api/groups/${id}`);
 }
 
-export function createGroup(name: string) {
+export function createGroup(name: string, avatarMediaId?: string) {
   return apiFetch<GroupInfo>("/api/groups", {
     method: "POST",
-    body: JSON.stringify({ name, description: "", visibility: "PUBLIC" }),
+    body: JSON.stringify({ name, description: "", visibility: "PUBLIC", avatarMediaId: avatarMediaId ?? null }),
   });
 }
 

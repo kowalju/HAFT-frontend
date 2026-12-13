@@ -8,22 +8,27 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useChat } from "@/lib/chat/ChatContext";
 import styles from "./SidePanel.module.css";
 import { getFriends, acceptFriendRequest, removeFriendship, type FriendshipInfo } from "@/lib/api/friends";
+import { fullName } from "@/lib/format";
+import Avatar from "@/components/ui/Avatar/Avatar";
+import { getOnlineUsers } from "@/lib/api/users";
 
 type SidePanelProps = { showGroups?: boolean };
 
 export default function SidePanel({ showGroups = true }: SidePanelProps) {
   const { status } = useAuth();
-  const { openChat } = useChat();
+  const { openChat, unread } = useChat();
   const [friends, setFriends] = useState<FriendshipInfo[]>([]);
   const [invites, setInvites] = useState<FriendshipInfo[]>([]);
   const [groups, setGroups] = useState<GroupInfo[]>([]);
+  const [sentInvites, setSentInvites] = useState<FriendshipInfo[]>([]);
 
   useEffect(() => {
     if (status !== "in") return;
     getFriends()
       .then((res) => {
-        setFriends(res.friends);
-        setInvites(res.invites);
+        setFriends(res.friends ?? []);
+        setInvites(res.invites ?? []);
+        setSentInvites(res.sentInvites ?? []);
       })
       .catch(() => setFriends([]));
   }, [status]);
@@ -41,6 +46,23 @@ export default function SidePanel({ showGroups = true }: SidePanelProps) {
     window.addEventListener(GROUPS_CHANGED, loadGroups);
     return () => window.removeEventListener(GROUPS_CHANGED, loadGroups);
   }, [status, showGroups]);
+
+  const [online, setOnline] = useState<Set<string>>(new Set());
+
+useEffect(() => {
+  if (status !== "in" || friends.length === 0) return;
+  const ids = friends.map((f) => f.friend.id);
+
+  function check() {
+    getOnlineUsers(ids)
+      .then((res) => setOnline(new Set(res.online)))
+      .catch(() => {});
+  }
+
+  check();
+  const timer = setInterval(check, 30_000);
+  return () => clearInterval(timer);
+}, [status, friends]);
 
     async function handleAccept(invite: FriendshipInfo) {
   try {
@@ -60,32 +82,61 @@ async function handleDecline(invite: FriendshipInfo) {
   }
 }
 
+async function handleCancelSent(invite: FriendshipInfo) {
+  try {
+    await removeFriendship(invite.friendshipId);
+    setSentInvites((prev) => prev.filter((i) => i.friendshipId !== invite.friendshipId));
+  } catch {
+  }
+}
+
   return (
     <aside className={styles.panel}>
       <h2 className={styles.heading}>Kontakty</h2>
-      {invites.length > 0 && (
+      {(invites.length > 0 || sentInvites.length > 0) && (
   <div className={styles.invites}>
-    <p className={styles.subheading}>Zaproszenia ({invites.length})</p>
-    <ul className={styles.inviteList}>
-      {invites.map((invite) => (
-        <li key={invite.friendshipId} className={styles.inviteRow}>
-          <span className={styles.avatar} />
-          <span className={styles.name}>
-            {invite.friend.firstName} {invite.friend.lastName}
-          </span>
-          <button type="button" className={`${styles.round} ${styles.accept}`}
-            aria-label={`Przyjmij zaproszenie od ${invite.friend.firstName}`}
-            onClick={() => handleAccept(invite)}>
-            ✓
-          </button>
-          <button type="button" className={styles.round}
-            aria-label={`Odrzuć zaproszenie od ${invite.friend.firstName}`}
-            onClick={() => handleDecline(invite)}>
-            ✕
-          </button>
-        </li>
-      ))}
-    </ul>
+    {invites.length > 0 && (
+      <>
+        <p className={styles.subheading}>Zaproszenia ({invites.length})</p>
+        <ul className={styles.inviteList}>
+          {invites.map((invite) => (
+            <li key={invite.friendshipId} className={styles.inviteRow}>
+              <Avatar url={invite.friend.avatarUrl} className={styles.avatar} />
+              <span className={styles.name}>{fullName(invite.friend)}</span>
+              <button type="button" className={`${styles.round} ${styles.accept}`}
+                aria-label={`Przyjmij zaproszenie od ${fullName(invite.friend)}`}
+                onClick={() => handleAccept(invite)}>
+                ✓
+              </button>
+              <button type="button" className={styles.round}
+                aria-label={`Odrzuć zaproszenie od ${fullName(invite.friend)}`}
+                onClick={() => handleDecline(invite)}>
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    {sentInvites.length > 0 && (
+      <>
+        <p className={styles.subheading}>Wysłane ({sentInvites.length})</p>
+        <ul className={styles.inviteList}>
+          {sentInvites.map((invite) => (
+            <li key={invite.friendshipId} className={styles.inviteRow}>
+              <Avatar url={invite.friend.avatarUrl} className={styles.avatar} />
+              <span className={styles.name}>{fullName(invite.friend)}</span>
+              <button type="button" className={styles.round}
+                aria-label={`Anuluj zaproszenie do ${fullName(invite.friend)}`}
+                onClick={() => handleCancelSent(invite)}>
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
   </div>
 )}
       <ul className={styles.list}>
@@ -94,8 +145,14 @@ async function handleDecline(invite: FriendshipInfo) {
           <li key={friendshipId}>
             <button type="button" className={styles.row} onClick={() => openChat(friend)}>
               <span className={styles.avatar} />
-              <span className={styles.name}>{friend.firstName} {friend.lastName}</span>
-              <span className={styles.dot} />
+              <span className={styles.name}>{fullName(friend)}</span>
+              {unread[friend.id] > 0 && (
+                <span className={styles.badge} aria-label={`${unread[friend.id]} nowe wiadomości`}>
+                  ✉ {unread[friend.id]}
+                </span>
+              )}
+<span className={`${styles.dot} ${online.has(friend.id) ? styles.online : ""}`}
+  aria-label={online.has(friend.id) ? "online" : "offline"} />
             </button>
           </li>
         ))}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getMyPatterns, getPattern, changePatternVisibility, deletePattern } from "@/lib/api/patterns";
+import { getMyPatterns, getFavouritePatterns, changePatternVisibility, deletePattern, type Visibility } from "@/lib/api/patterns";
+import { fullName } from "@/lib/format";
 import { errorText } from "@/lib/format";
 import { useAuth } from "@/lib/auth/AuthContext";
 import Button from "@/components/ui/Button/Button";
@@ -15,7 +16,7 @@ const FILTERS = ["Wszystkie", "Udostępnione", "Prywatne", "Zapisane"];
 
 function matchesFilter(p: LibraryPattern, filter: string | null) {
   switch(filter) {
-    case "Udostępnione": return !p.saved && p.visibility === "PUBLIC";
+    case "Udostępnione": return !p.saved && p.visibility !== "PRIVATE";
     case "Prywatne": return !p.saved && p.visibility === "PRIVATE";
     case "Zapisane": return p.saved;
     default: return true;  
@@ -36,28 +37,19 @@ export default function LibraryPage() {
   let cancelled = false;
 
   async function load() {
-    try {
-      const res = await getMyPatterns();
-      const withVisibility = await Promise.all(
-        res.content.map(async (p) => {
-          const details = await getPattern(p.id);
-          return {
-            id: p.id,
-            title: p.title,
-            url: details.objectS3Url.patternUrl,
-            ownerName: p.ownerName,
-            visibility: details.visibility,
-            saved: false,
-          };
-        })
-      );
-      if (!cancelled) setPatterns(withVisibility);
-    } catch (err) {
-      if (!cancelled) setError(errorText(err, "Nie udało się wczytać wzorów."));
-    } finally {
-      if (!cancelled) setLoading(false);
-    }
+  try {
+    const [mine, favourites] = await Promise.all([getMyPatterns(), getFavouritePatterns()]);
+    if (cancelled) return;
+    setPatterns([
+      ...mine.content.map((p) => ({ ...p, saved: false })),
+      ...favourites.content.map((p) => ({ ...p, saved: true })),
+    ]);
+  } catch (err) {
+    if (!cancelled) setError(errorText(err, "Nie udało się wczytać wzorów."));
+  } finally {
+    if (!cancelled) setLoading(false);
   }
+}
 
   load();
   return () => { cancelled = true; };
@@ -79,7 +71,7 @@ export default function LibraryPage() {
 
   const selected = patterns.find((p) => p.id === selectedId) ?? null;
 
-  async function handleVisibility(id: string, visibility: "PUBLIC" | "PRIVATE") {
+  async function handleVisibility(id: string, visibility: Visibility) {
   try {
     await changePatternVisibility(id, visibility);
     setPatterns((prev) => prev.map((p) => (p.id === id ? { ...p, visibility } : p)));
@@ -98,6 +90,13 @@ async function handleDelete(id: string) {
   }
 }
 
+function handleFavourite(id: string, isFavourite: boolean) {
+  if (!isFavourite) {
+    setPatterns((prev) => prev.filter((p) => !(p.saved && p.id === id)));
+    setSelectedId(null);
+  }
+}
+
   return (
     <main className={styles.page}>
       <GalleryToolbar options={FILTERS} active={filter} onFilter={setFilter} onSearch={setSearch} />
@@ -109,8 +108,8 @@ async function handleDelete(id: string) {
       <div className={styles.grid}>
         {visible.map((p) => (
           <PatternCard
-          key={p.id}
-          pattern={{ id: p.id, title: p.title, author: p.saved ? p.ownerName : "", imageUrl: p.url }}
+          key={`${p.saved ? "saved" : "mine"}-${p.id}`}
+          pattern={{ id: p.id, title: p.title, author: p.saved ? fullName(p.owner) : "", imageUrl: p.url }}
             showLike={false}
             onOpen={() => setSelectedId(p.id)}
           />
@@ -124,11 +123,11 @@ async function handleDelete(id: string) {
       onDelete={handleDelete}
       />
       <PatternModal
-      pattern={selected && selected.saved 
-        ? { id:selected.id, title: selected.title, ownerName: selected.ownerName, url: selected.url, interactions: { reactions: {}, myReaction: null, commentCount: 0 } }
-        : null}
+        key={selectedId ?? "none"}
+        pattern={selected && selected.saved ? selected : null}
         onClose={() => setSelectedId(null)}
-        />
+        onFavouriteChange={handleFavourite}
+      />
     </main>
   );
 }

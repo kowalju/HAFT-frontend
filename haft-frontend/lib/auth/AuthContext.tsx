@@ -8,11 +8,12 @@ type AuthContextValue = {
   status: "loading" | "in" | "out";
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  signUp: (data: { email: string; password: string; firstName: string; lastName: string;}) => Promise<void>;
+  signUp: (data: { email: string; username: string; password: string; firstName: string; lastName: string;}) => Promise<void>;
   modal: "login" | "register" | "reset" | null;
   openAuth: (mode: "login" | "register" | "reset") => void;
   closeAuth: () => void;
   user: BasicUserInfo | null;
+  refreshUser: () => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("out");
   }
 
-  async function signUp(data: {email: string; password: string; firstName: string; lastName: string}) {
+  async function signUp(data: {email: string; username: string; password: string; firstName: string; lastName: string}) {
     await register(data);
     const token = await login(data.email, data.password);
     await loadUser(token);
@@ -72,8 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function refreshUser() {
+  if (user) setUser(await getUser(user.id));
+}
+
   return (
-    <AuthContext.Provider value={{ status, signIn, signOut, signUp, modal, openAuth: setModal, closeAuth: () => setModal(null), user}}>
+    <AuthContext.Provider value={{ status, signIn, signOut, signUp, modal, openAuth: setModal, closeAuth: () => setModal(null), user, refreshUser}}>
       {children}
     </AuthContext.Provider>
   );

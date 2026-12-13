@@ -9,6 +9,9 @@ import {
   type ChatMessage,
 } from "@/lib/api/chats";
 import styles from "./ChatWindow.module.css";
+import { fullName } from "@/lib/format";
+import Avatar from "@/components/ui/Avatar/Avatar";
+import { useChat } from "@/lib/chat/ChatContext";
 
 type ChatWindowProps = {
   partner: BasicUserInfo | null;
@@ -25,6 +28,7 @@ export default function ChatWindow({ partner, onClose }: ChatWindowProps) {
 
 function Conversation({ partner }: { partner: BasicUserInfo }) {
   const { user } = useAuth();
+  const { subscribe } = useChat();
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [lastReadAt, setLastReadAt] = useState<string | null>(null);
@@ -58,6 +62,15 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
   }, [partner.id]);
 
   useEffect(() => {
+  if (!chatId) return;
+  return subscribe((message) => {
+    if (message.chatRoomId !== chatId) return;
+    setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
+    if (message.senderId !== user?.id) markChatRead(chatId).catch(() => {});
+  });
+}, [chatId, subscribe, user?.id]);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
@@ -66,7 +79,7 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
     setSending(true);
     try {
       const sent = await sendChatMessage(chatId, text.trim());
-      setMessages((prev) => [...prev, sent]);
+      setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
       setText("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Nie udało się wysłać wiadomości.");
@@ -94,8 +107,8 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
   return (
     <div className={styles.chat}>
       <header className={styles.header}>
-        <span className={styles.avatar} />
-        <span className={styles.name}>{partner.firstName} {partner.lastName}</span>
+        <Avatar url={partner.avatarUrl} className={styles.avatar} />
+        <span className={styles.name}>{fullName(partner)}</span>
         <span className={styles.dot} />
         <button type="button" className={styles.more} aria-label="Więcej opcji">•••</button>
       </header>
@@ -107,23 +120,29 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
         )}
 
         {messages.map((m, i) => {
-          const mine = m.senderId === user?.id;
-          const showAvatar = i === 0 || messages[i - 1].senderId !== m.senderId;
-          return (
-            <Fragment key={m.id}>
-              {i === firstNewIndex && (
-                <div className={styles.separator}><span>NOWE WIADOMOŚCI</span></div>
-              )}
-              <div className={`${styles.row} ${mine ? styles.mine : ""}`}>
-                <span className={showAvatar ? styles.avatar : styles.avatarSpace} />
-                <div className={styles.bubble}>
-                  {m.content}
-                  {m.imageUrl && <img src={m.imageUrl} alt="" className={styles.image} />}
-                </div>
-              </div>
-            </Fragment>
-          );
-        })}
+  const mine = m.senderId === user?.id;
+  const showAvatar = i === 0 || messages[i - 1].senderId !== m.senderId;
+  return (
+    <Fragment key={m.id}>
+      {i === firstNewIndex && (
+        <div className={styles.separator}><span>NOWE WIADOMOŚCI</span></div>
+      )}
+      <div className={`${styles.row} ${mine ? styles.mine : ""}`}>
+        {showAvatar ? (
+          <Avatar url={mine ? user?.avatarUrl : partner.avatarUrl} className={styles.avatar} />
+        ) : (
+          <span className={styles.avatarSpace} />
+        )}
+        <div className={styles.bubble}>
+          {m.content}
+          {m.attachments.map((a) =>
+                    a.kind === "IMAGE" ? <img key={a.id} src={a.url} alt="" className={styles.image} /> : null
+                  )}
+        </div>
+      </div>
+    </Fragment>
+  );
+})}
         <div ref={bottomRef} />
       </div>
 

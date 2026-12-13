@@ -71,5 +71,6 @@ export function toComment(c: CommentInfo): Comment {
     author: fullName(c.author),
     date: formatDate(c.createdAt),
     content: c.content,
+    avatarUrl: c.author.avatarUrl,
   };
 }

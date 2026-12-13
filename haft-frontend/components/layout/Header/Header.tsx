@@ -21,7 +21,7 @@ export default function Header() {
                 <li>
                     {status === "in" ? (
                         <Link href="/dashboard" className={styles.login}>
-                            {user?.firstName ?? "Moje konto"}
+                            {user?.username ?? "Moje konto"}
                         </Link>
                         ) : status === "out" ? (
                         <button type="button" className={styles.login} onClick={() => openAuth("login")}>

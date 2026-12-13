@@ -45,6 +45,7 @@
   border-radius: 50%;
   background-color: #D9D9D9;
   flex-shrink: 0;
+  object-fit: cover;
 }
 .author { margin: 0; }
 .title { margin: 0; font-size: 1.9rem; font-weight: 400; }

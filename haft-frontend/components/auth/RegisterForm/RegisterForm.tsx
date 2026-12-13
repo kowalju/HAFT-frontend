@@ -16,6 +16,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
+    const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [repeat, setRepeat] = useState("");
     const [error, setError] = useState("");
@@ -32,7 +33,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
         setBusy(true);
         try {
-            await signUp({email, password, firstName, lastName});
+            await signUp({email, username, password, firstName, lastName});
             if (onSuccess) onSuccess();
             else router.push("/");
         } catch (err) {
@@ -46,6 +47,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
         <form onSubmit={handleSubmit} className={styles.form}>
             <TextField label="Imię" labelBackgroundColor="var( --color-surface-highlight)" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
             <TextField label="Nazwisko" labelBackgroundColor="var( --color-surface-highlight)" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
+            <TextField label="Nazwa użytkownika" type="text" required minLength={3} maxLength={40} pattern="[A-Za-z0-9_.]+" title="Litery, cyfry, _ i ." autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
             <TextField label="E-mail" labelBackgroundColor="var( --color-surface-highlight)" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <TextField label="Hasło" labelBackgroundColor="var( --color-surface-highlight)" type="password" required value={password} autoComplete="new-password" minLength={5} onChange={(e) => setPassword(e.target.value)} />    
             <TextField label="Powtórz hasło" labelBackgroundColor="var( --color-surface-highlight)" type="password" required value={repeat} autoComplete="new-password" onChange={(e) => setRepeat(e.target.value)} /> 

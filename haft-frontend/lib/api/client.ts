@@ -74,3 +74,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
   return res.json() as Promise<T>;
 }
+
+function expiresSoon(token: string) {
+  const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  const { exp } = JSON.parse(atob(payload));
+  return exp * 1000 < Date.now() + 30_000;
+}
+
+export async function getFreshAccessToken(): Promise<string | null> {
+  if (accessToken && !expiresSoon(accessToken)) return accessToken;
+  await refreshOnce();
+  return accessToken;
+}

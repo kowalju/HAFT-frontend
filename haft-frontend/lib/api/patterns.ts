@@ -1,5 +1,7 @@
 import { apiFetch } from "./client";
 import type { InteractionStats } from "./interactions";
+import type { BasicUserInfo } from "./users";
+import { uploadMedia } from "./media";
 
 export type CreatePatternMetadata = {
   title: string;
@@ -19,14 +21,18 @@ export type PatternDetails = {
   canvasDensity: number;
   objectS3Url: { thumbnail: string; patternUrl: string };
   interactions: InteractionStats;
+  creator: BasicUserInfo;
+  isFavourite: boolean;
 };
 
 export type BasicPatternInfo = {
   id: string;
   title: string;
-  ownerName: string;
+  owner: BasicUserInfo;
   url: string;
   interactions: InteractionStats;
+  visibility: Visibility;
+  isFavourite: boolean;
 }
 
 export type PatternPage = {
@@ -39,24 +45,26 @@ export type PatternPage = {
   }
 }
 
-export type Visibility = "PUBLIC" | "PRIVATE";
+export type Visibility = "PUBLIC" | "FRIENDS_ONLY" | "PRIVATE";
+
+export type PopularityPeriod = "DAY" | "WEEK" | "MONTH" | "ALL";
 
 export function getPattern(id: string) {
   return apiFetch<PatternDetails>(`/api/patterns/${id}`);
 }
 export function getPatterns(page = 0, size = 12) {
-  return apiFetch<PatternPage>(`/api/patterns?page=${page}&size=${size}`);
+  return apiFetch<PatternPage>(`/api/patterns?page=${page}&size=${size}&sort=createdAt,desc`);
 }
 
-export function createPattern(metadata: CreatePatternMetadata, patternPng: Blob, thumbnail: Blob) {
-  const form = new FormData();
-  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-  form.append("pattern", patternPng, "pattern.png");
-  form.append("thumbnail", thumbnail, "thumbnail.json");
+export async function createPattern(metadata: CreatePatternMetadata, patternPng: Blob, patternData: Blob) {
+  const [image, data] = await Promise.all([
+    uploadMedia(patternPng, "PATTERN_IMAGE"),
+    uploadMedia(patternData, "PATTERN_DATA"),
+  ]);
 
   return apiFetch<{ message: string; patternId: string }>("/api/patterns/create", {
     method: "POST",
-    body: form,
+    body: JSON.stringify({ ...metadata, imageMediaId: image.id, dataMediaId: data.id }),
   });
 }
 
@@ -73,4 +81,31 @@ export function deletePattern(id: string) {
 
 export function getMyPatterns(page = 0, size = 48) {
   return apiFetch<PatternPage>(`/api/patterns/my?page=${page}&size=${size}&sort=createdAt,desc`);
+}
+
+export function getFavouritePatterns(page = 0, size = 48) {
+  return apiFetch<PatternPage>(`/api/patterns/favourites?page=${page}&size=${size}`);
+}
+
+export function getPopularPatterns(page = 0, size = 12, period: PopularityPeriod = "WEEK") {
+  return apiFetch<PatternPage>(`/api/patterns/popular?period=${period}&page=${page}&size=${size}`);
+}
+
+type RecommendedPage = Omit<PatternPage, "content"> & {
+  content: { pattern: BasicPatternInfo; reason: string }[];
+};
+
+export async function getRecommendedPatterns(page = 0, size = 12): Promise<PatternPage> {
+  const res = await apiFetch<RecommendedPage>(`/api/patterns/for-you?page=${page}&size=${size}`);
+  return { ...res, content: res.content.map((r) => r.pattern) };
+}
+
+export function getUserPatterns(userId: string, page = 0, size = 12) {
+  return apiFetch<PatternPage>(`/api/patterns/user/${userId}?page=${page}&size=${size}&sort=createdAt,desc`);
+}
+
+export function setFavourite(id: string, favourite: boolean) {
+  return apiFetch<{ patternId: string; isFavourite: boolean }>(`/api/patterns/${id}/favourite`, {
+    method: favourite ? "PUT" : "DELETE",
+  });
 }

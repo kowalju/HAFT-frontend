@@ -8,21 +8,26 @@ import { react, unreact } from "@/lib/api/interactions";
 import { useComments } from "@/lib/useComments";
 import { useAuth } from "@/lib/auth/AuthContext";
 import CommentItem from "@/components/forum/CommentItem/CommentItem";
+import { fullName } from "@/lib/format";
+import Avatar from "@/components/ui/Avatar/Avatar";
+import {  setFavourite } from "@/lib/api/patterns";
+
 
 type PatternModalProps = {
     pattern: BasicPatternInfo | null;
     onClose: () => void;
     onLikeChange?: (patternId: string, liked: boolean, likes: number) => void;
+    onFavouriteChange?: (patternId: string, isFavourite: boolean) => void;
 }
 
-export default function PatternModal({ pattern, onClose , onLikeChange }: PatternModalProps) {
+export default function PatternModal({ pattern, onClose , onLikeChange, onFavouriteChange }: PatternModalProps) {
     const ref = useRef<HTMLDialogElement>(null);
     const [newComment, setNewComment] = useState("");
-    const { status } = useAuth();
+    const { status, openAuth } = useAuth();
     const { comments, error, add, reply } = useComments("patterns", status === "in" ? pattern?.id ?? null : null);
     const [liked, setLiked] = useState(pattern?.interactions.myReaction === "LOVE");
     const [likes, setLikes] = useState(pattern?.interactions.reactions.LOVE ?? 0);
-    const [saved, setSaved] = useState(false);
+    const [saved, setSaved] = useState(pattern?.isFavourite ?? false);
 
     useEffect(() => {
         const dialog = ref.current;
@@ -49,6 +54,21 @@ export default function PatternModal({ pattern, onClose , onLikeChange }: Patter
             }
             }
 
+    async function toggleSaved() {
+  if (!pattern) return;
+  if (status !== "in") {
+    openAuth("login");
+    return;
+  }
+  try {
+    const res = await setFavourite(pattern.id, !saved);
+    setSaved(res.isFavourite);
+    onFavouriteChange?.(pattern.id, res.isFavourite);
+  } catch {
+    
+  }
+}
+
     function handleBackdropClick(e: React.MouseEvent<HTMLDialogElement>) {
         if (e.target === e.currentTarget) onClose();
     }
@@ -63,9 +83,9 @@ export default function PatternModal({ pattern, onClose , onLikeChange }: Patter
 
                     <div className={styles.side}>
                         <header className={styles.header}>
-                            <span className={styles.avatar} />
+                           <Avatar url={pattern.owner.avatarUrl} className={styles.avatar} />
                             <div>
-                                <p className={styles.author}>{pattern.ownerName}</p>
+                                <p className={styles.author}>{fullName(pattern.owner)}</p>
                                 <h2 id="pattern-title" className={styles.title}>{pattern.title}</h2>
                             </div>
                             <button type="button" className={styles.more} aria-label="Więcej opcji">•••</button>
@@ -95,7 +115,7 @@ export default function PatternModal({ pattern, onClose , onLikeChange }: Patter
                             <Button variant="normal" className={styles.stitch}>Haftuj</Button>
                             <button type="button" className={styles.iconButton}
                                 aria-label={saved ? "Usuń z zapisanych" : "Zapisz wzór"}
-                                aria-pressed={saved} onClick={() => setSaved((s) => !s)}>
+                                aria-pressed={saved} onClick={toggleSaved}>
                                 <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
                                 <path d="M6 3h12v18l-6-5-6 5z" stroke="currentColor" strokeWidth="1.5"
                                     fill={saved ? "currentColor" : "none"} strokeLinejoin="round" />

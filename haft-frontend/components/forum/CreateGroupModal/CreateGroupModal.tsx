@@ -8,6 +8,7 @@ import styles from "./CreateGroupModal.module.css";
 import { useRouter } from "next/navigation";
 import { createGroup, notifyGroupsChanged } from "@/lib/api/groups";
 import { errorText } from "@/lib/format";
+import { uploadMedia } from "@/lib/api/media";
 
 type CreateGroupModalProps = {
   open: boolean;
@@ -29,6 +30,7 @@ function CreateGroupForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
 
   useEffect(() => {
     return () => {
@@ -42,7 +44,8 @@ function CreateGroupForm({ onDone }: { onDone: () => void }) {
   setSending(true);
   setError("");
   try {
-    const group = await createGroup(name.trim());
+    const avatarId = file ? (await uploadMedia(file, "GROUP_AVATAR")).id : undefined;
+const group = await createGroup(name.trim(), avatarId);
     notifyGroupsChanged();
     onDone();
     router.push(`/forum/groups/${group.id}`);
@@ -61,8 +64,10 @@ function CreateGroupForm({ onDone }: { onDone: () => void }) {
       <input id="group-avatar" type="file" accept="image/*" className={styles.srOnly}
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) setPreview(URL.createObjectURL(file));
-        }} />
+          if (file) {
+            setPreview(URL.createObjectURL(file)); 
+            setFile(file);
+        }}} />
       <label htmlFor="group-avatar" className={styles.fileButton}>Wybierz zdjęcie z dysku</label>
 
       <Button variant="normal" type="submit" className={styles.submit} disabled={sending}>Utwórz grupę</Button>

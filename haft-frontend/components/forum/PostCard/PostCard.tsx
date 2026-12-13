@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Post } from "@/lib/types/post";
 import styles from "./PostCard.module.css";
 import { react, unreact } from "@/lib/api/interactions";
+import Avatar from "@/components/ui/Avatar/Avatar";
 
 type PostCardProps = {
   post: Post;
@@ -31,7 +32,7 @@ export default function PostCard({ post, variant = "preview", onOpen, onLikeChan
   return (
     <article className={`${styles.card} ${isFull ? styles.cardFull : ""}`}>
       <div className={styles.top}>
-        <div className={styles.avatar} aria-hidden="true" />
+        <Avatar url={post.avatarUrl} className={styles.avatar} />
         <div className={styles.heading}>
           <p className={styles.meta}>
             {post.authorId ? (

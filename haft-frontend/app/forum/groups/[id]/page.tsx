@@ -17,6 +17,7 @@ import type { Post } from "@/lib/types/post";
 import { errorText, fullName } from "@/lib/format";
 import forum from "../../forum.module.css";
 import styles from "./group.module.css";
+import Avatar from "@/components/ui/Avatar/Avatar";
 
 export default function GroupPage() {
   const { id } = useParams<{ id: string }>();
@@ -112,14 +113,15 @@ export default function GroupPage() {
           </>
         }
         action={action}
+        avatarUrl={group.avatarUrl}
       />
       {actionError && <p role="alert" className={styles.empty}>{actionError}</p>}
 
       {owner && (
         <div className={styles.admin}>
           <span className={styles.adminLabel}>Administrator grupy:</span>
-          <span className={styles.adminAvatar} />
-          <span>{fullName(owner.user)}</span>
+          <Avatar url={owner.user.avatarUrl} className={styles.adminAvatar} />
+<span>{fullName(owner.user)}</span>
         </div>
       )}
 

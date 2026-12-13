@@ -12,6 +12,7 @@
   border-radius: 50%;
   background-color: #D9D9D9;
   flex-shrink: 0;
+  object-fit: cover;
 }
 .names { min-width: 0; }
 .name {

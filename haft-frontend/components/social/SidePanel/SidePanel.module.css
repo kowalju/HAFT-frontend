@@ -39,6 +39,7 @@
   border-radius: 50%;
   background-color: #D9D9D9;
   flex-shrink: 0;
+  object-fit: cover;
 }
 .name { flex: 1; }
 .dot {
@@ -107,4 +108,11 @@
 .accept:hover {
   background-color: var(--color-primary);
   opacity: 0.85;
+}
+
+.online { background-color: var(--color-active); }
+.badge {
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }

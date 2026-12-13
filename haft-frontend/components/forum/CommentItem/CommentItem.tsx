@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { Comment } from "@/lib/types/comment";
 import styles from "./CommentItem.module.css";
+import Avatar from "@/components/ui/Avatar/Avatar";
 
 type CommentItemProps = {
     comment: Comment;
@@ -26,7 +27,7 @@ export default function CommentItem({ comment, onReply}: CommentItemProps) {
         <li className={styles.item}>
             <div className={styles.row}>
                 <div className={styles.avatarCol}>
-                    <span className={styles.avatar} />
+                    <Avatar url={comment.avatarUrl} className={styles.avatar} />
                     {hasReplies && <span className={styles.thread} />}
                 </div>
                 <div className={styles.body}>

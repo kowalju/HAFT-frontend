@@ -2,6 +2,7 @@ export type Post = {
   id: string;
   authorId?: string;
   author: string;
+  avatarUrl?: string | null;
   date: string;
   title: string;
   content: string;

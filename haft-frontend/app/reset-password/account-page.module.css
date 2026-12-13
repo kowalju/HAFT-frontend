@@ -1,0 +1,24 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: 2rem var(--page-padding-inline);
+}
+.box {
+  width: min(100%, 28rem);
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  background-color: var(--color-surface-highlight);
+}
+.title {
+  margin: 0 0 1.5rem;
+  text-align: center;
+  font-family: var(--font-family-lora);
+  font-size: var(--font-size-large);
+  font-weight: 400;
+}
+
+.link {
+  color: var(--color-primary);
+  text-align: center;
+}

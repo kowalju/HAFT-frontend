@@ -4,4 +4,5 @@ export type Comment = {
     date: string;
     content: string;
     replies?: Comment[];
+    avatarUrl?: string | null;
 }

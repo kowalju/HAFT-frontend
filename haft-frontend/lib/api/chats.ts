@@ -1,11 +1,12 @@
 import { apiFetch } from "./client";
+import type { MediaInfo } from "./media";
 
 export type ChatMessage = {
   id: string;
   chatRoomId: string;
   senderId: string;
   content: string | null;
-  imageUrl: string | null;
+  attachments: MediaInfo[];
   createdAt: string;
 };
 
@@ -31,9 +32,10 @@ export function getChatMessages(chatId: string, size = 30) {
 }
 
 export function sendChatMessage(chatId: string, message: string) {
-  const form = new FormData();
-  form.append("metadata", new Blob([JSON.stringify({ message })], { type: "application/json" }));
-  return apiFetch<ChatMessage>(`/api/chats/${chatId}/message`, { method: "POST", body: form });
+  return apiFetch<ChatMessage>(`/api/chats/${chatId}/message`, {
+    method: "POST",
+    body: JSON.stringify({ message, mediaIds: [] }),
+  });
 }
 
 export function markChatRead(chatId: string) {

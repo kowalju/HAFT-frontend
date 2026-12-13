@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import PatternCard from "@/components/pattern/PatternCard/PatternCard";
 import Pagination from "@/components/ui/Pagination/Pagination";
-import { getPatterns, type PatternPage } from "@/lib/api/patterns";
+import { getPatterns, getPopularPatterns, getRecommendedPatterns, type PatternPage } from "@/lib/api/patterns";
 import styles from "./gallery.module.css"
 import GalleryToolbar from "@/components/gallery/GalleryToolbar/GalleryToolbar";
 import PatternModal from "@/components/pattern/PatternModal/PatternModal";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { fullName } from "@/lib/format";
 
 export default function GalleryPage() {
     const [page, setPage] = useState(0);
@@ -18,15 +19,16 @@ export default function GalleryPage() {
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const selected = data?.content.find((p) => p.id === selectedId) ?? null;
-    const { status } = useAuth();
+    const { status, openAuth } = useAuth();
 
     useEffect(() => {
         if (status === "loading") return;
+        if (filter === "Polecane" && status !== "in") return;
         let cancelled = false;
         setLoading(true);
         setError("");
 
-        getPatterns(page)
+        loadPage(filter, page)
         .then((res) => {
             if(!cancelled) setData(res);
         })
@@ -64,12 +66,35 @@ export default function GalleryPage() {
   });
 }
 
+  function handleFavourite(id: string, isFavourite: boolean) {
+  setData((prev) => prev && {
+    ...prev,
+    content: prev.content.map((p) => (p.id === id ? { ...p, isFavourite } : p)),
+  });
+}
+
+function loadPage(filter: string | null, page: number): Promise<PatternPage> {
+  switch (filter) {
+    case "Popularne": return getPopularPatterns(page);
+    case "Polecane": return getRecommendedPatterns(page);
+    default: return getPatterns(page);
+  }
+}
+
+function handleFilter(next: string | null) {
+  if (next === "Polecane" && status !== "in") {
+    openAuth("login");
+    return;
+  }
+  setFilter(next);
+  setPage(0);
+}
     return (
       <main className={styles.page}>
         <GalleryToolbar
           options={["Nowości", "Popularne", "Polecane"]}
           active={filter}
-          onFilter={setFilter}
+          onFilter={handleFilter}
           onSearch={setSearch}
           withCategorySearch
         />
@@ -84,7 +109,7 @@ export default function GalleryPage() {
             pattern={{
               id: p.id,
               title: p.title,
-              author: p.ownerName,
+              author: fullName(p.owner),
               imageUrl: p.url,
               liked: p.interactions.myReaction === "LOVE",
             }}
@@ -109,6 +134,7 @@ export default function GalleryPage() {
   pattern={selected}
   onClose={() => setSelectedId(null)}
   onLikeChange={handleLike}
+  onFavouriteChange={handleFavourite}
 />
     </main>
   );

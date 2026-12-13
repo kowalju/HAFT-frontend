@@ -1,4 +1,4 @@
-import type { LibraryPattern, Pattern } from "./types/pattern";
+import type { Pattern } from "./types/pattern";
 import type { Post } from "./types/post";
 import type { Group } from "./types/group";
 import type { Comment } from "./types/comment";
@@ -50,12 +50,6 @@ export const comments: Comment[] = [
   { id: "c2", author: "John Doe", date: "27.04.2026", content: "😍❤️❤️❤️" },
 ]
 
-export const libraryPattern: LibraryPattern[] = [
-  { id: "m1", title: "Wzór 1", url: "/kitty.jpg", ownerName: "Ja", visibility: "PUBLIC", saved: false },
-  { id: "m2", title: "Wzór 2", url: "/kitty.jpg", ownerName: "Ja", visibility: "PRIVATE", saved: false },
-  { id: "m3", title: "Wzór 3", url: "/kitty.jpg", ownerName: "John Doe", visibility: "PUBLIC", saved: true },
-  { id: "m4", title: "Wzór 4", url: "/kitty.jpg", ownerName: "Ja", visibility: "PRIVATE", saved: false },
-];
 
 export const postComments: Comment[] = [
   {
