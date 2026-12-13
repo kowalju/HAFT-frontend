@@ -20,7 +20,6 @@ export default function SettingsPage() {
 
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [isPrivate, setIsPrivate] = useState(false);
-  const [showRealName, setShowRealName] = useState(true);
   const [newPassword, setNewPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [password, setPassword] = useState("");
@@ -34,7 +33,6 @@ export default function SettingsPage() {
       .then((p) => {
         setProfile(p);
         setIsPrivate(p.visibility === "PRIVATE");
-        setShowRealName(p.showRealName);
       })
       .catch(() => setError("Nie udało się wczytać ustawień."));
   }, [status]);
@@ -63,7 +61,7 @@ export default function SettingsPage() {
     const changes: ProfileChanges = { password };
     const visibility = isPrivate ? "PRIVATE" : "PUBLIC";
     if (visibility !== profile.visibility) changes.visibility = visibility;
-    if (showRealName !== profile.showRealName) changes.showRealName = showRealName;
+        if (!profile.showRealName) changes.showRealName = true;
     if (newPassword) changes.newPassword = newPassword;
 
     setSaving(true);
@@ -96,20 +94,12 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Imię i nazwisko</h2>
-          <div className={styles.cardBody}>
-            <Toggle checked={showRealName} onChange={setShowRealName}
-              leftLabel="Ukryte" rightLabel="Widoczne" />
-          </div>
-        </section>
-
-        <section className={styles.card}>
+                <section className={`${styles.card} ${styles.passwordCard}`}>
           <h2 className={styles.cardTitle}>Zmiana hasła</h2>
           <div className={styles.cardBody}>
-            <TextField label="Nowe hasło" type="password" autoComplete="new-password" minLength={5}
+            <TextField label="Nowe hasło" type="password" labelBackgroundColor="var(--color-background)" autoComplete="new-password" minLength={5}
               value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            <TextField label="Powtórz nowe hasło" type="password" autoComplete="new-password"
+            <TextField label="Powtórz nowe hasło" type="password" labelBackgroundColor="var(--color-background)" autoComplete="new-password"
               value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} />
           </div>
         </section>
@@ -134,7 +124,7 @@ export default function SettingsPage() {
         </section>
 
         <div className={styles.confirm}>
-          <TextField label="Obecne hasło (wymagane do zapisu)" type="password" autoComplete="current-password"
+          <TextField label="Obecne hasło (wymagane do zapisu)" type="password" labelBackgroundColor="var(--color-surface-cream)" autoComplete="current-password"
             value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <p role="alert" className={styles.error}>{error}</p>}
         </div>
@@ -188,7 +178,7 @@ function DeleteAccountForm({ onDone, onCancel }: { onDone: (date: string) => voi
 
   return (
     <div className={styles.modalBody}>
-      <TextField label="Hasło" type="password" required autoComplete="current-password"
+      <TextField label="Hasło" type="password" labelBackgroundColor="var(--color-surface-highlight)" required autoComplete="current-password"
         value={password} onChange={(e) => setPassword(e.target.value)} />
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <Button variant="dismiss" onClick={handleDelete} disabled={!password}>Tak, usuń konto</Button>

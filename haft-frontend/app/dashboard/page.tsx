@@ -35,7 +35,10 @@ export default function DashboardPage() {
 
         <section className={styles.content}>
             <div className={styles.profile}>
-                <Button variant="normal" className={styles.editButton} onClick={() => router.push("/dashboard/profile")}>Edytuj profil</Button>
+                                <div className={styles.profileButtons}>
+                    <Button variant="normal" onClick={() => router.push("/dashboard/profile")}>Edytuj profil</Button>
+                    <Button variant="normal" onClick={() => router.push("/dashboard/settings")}>Zarządzanie kontem</Button>
+                </div>
             
                 <div className={styles.names}>
                 {user?.username}
@@ -51,17 +54,14 @@ export default function DashboardPage() {
                 /> 
             </div>
             <div className={styles.bottom}>
-                <div className={styles.recent}>
-                    <h2 className={styles.recentTitle}>Ostatnio haftowane</h2>
-                    <Button variant="normal" disabled>Haftuj!</Button>
-                    <div className={styles.recentImage} />
-                </div>
-                <div className={styles.actions}>
-                    <Button variant="normal" className={styles.big} onClick={() => router.push("/dashboard/settings")}>Zarządzanie kontem</Button>
-                    <div className={styles.spacer} />
-                    <Button variant="normal" className={styles.big} onClick={() => router.push("/gallery/private")}>Przejdź do biblioteki</Button>
-                    <Button variant="logout" className={styles.big} onClick={handleLogout}>Wyloguj</Button>
-                </div>
+                
+                                        <div className={styles.actions}>
+                <Button variant="normal" className={styles.big} onClick={() => router.push("/create")}>Stwórz wzór</Button>
+                <Button variant="normal" className={styles.big} onClick={() => router.push("/gallery/private")}>Przejdź do biblioteki</Button>
+            </div>
+            <div className={styles.logoutRow}>
+                <Button variant="logout" className={styles.logout} onClick={handleLogout}>Wyloguj</Button>
+            </div>
             </div>
         </section>
     </main>

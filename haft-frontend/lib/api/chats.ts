@@ -31,10 +31,10 @@ export function getChatMessages(chatId: string, size = 30) {
   );
 }
 
-export function sendChatMessage(chatId: string, message: string) {
+export function sendChatMessage(chatId: string, message: string, mediaIds: string[] = []) {
   return apiFetch<ChatMessage>(`/api/chats/${chatId}/message`, {
     method: "POST",
-    body: JSON.stringify({ message, mediaIds: [] }),
+    body: JSON.stringify({ message, mediaIds }),
   });
 }
 

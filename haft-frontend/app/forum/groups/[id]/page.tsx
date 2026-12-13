@@ -18,6 +18,7 @@ import { errorText, fullName } from "@/lib/format";
 import forum from "../../forum.module.css";
 import styles from "./group.module.css";
 import Avatar from "@/components/ui/Avatar/Avatar";
+import Link from "next/link";
 
 export default function GroupPage() {
   const { id } = useParams<{ id: string }>();
@@ -108,7 +109,7 @@ export default function GroupPage() {
         name={group.name}
         subtitle={
           <>
-            <Image src="/person.svg" alt="" width={14} height={14} />
+            <Image src="/user.svg" alt="" width={18} height={18} />
             {group.memberCount} członków
           </>
         }
@@ -117,11 +118,13 @@ export default function GroupPage() {
       />
       {actionError && <p role="alert" className={styles.empty}>{actionError}</p>}
 
-      {owner && (
+            {owner && (
         <div className={styles.admin}>
           <span className={styles.adminLabel}>Administrator grupy:</span>
-          <Avatar url={owner.user.avatarUrl} className={styles.adminAvatar} />
-<span>{fullName(owner.user)}</span>
+          <Link href={`/forum/users/${owner.user.id}`} className={styles.adminLink}>
+            <Avatar url={owner.user.avatarUrl} className={styles.adminAvatar} />
+            <span className={styles.adminName}>{fullName(owner.user)}</span>
+          </Link>
         </div>
       )}
 

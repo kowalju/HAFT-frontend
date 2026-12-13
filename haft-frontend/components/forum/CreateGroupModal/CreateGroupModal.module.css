@@ -28,7 +28,7 @@
   opacity: 0;
 }
 .fileButton {
-  padding: 0.6rem 2.5rem;
+  padding: 0.8rem 1rem;
   border-radius: var(--border-radius);
   background-color: var(--color-primary);
   color: var(--color-text-light);

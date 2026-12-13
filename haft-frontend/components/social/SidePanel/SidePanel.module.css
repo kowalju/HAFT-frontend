@@ -112,7 +112,14 @@
 
 .online { background-color: var(--color-active); }
 .badge {
-  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-info);
   font-size: var(--font-size-xs);
   white-space: nowrap;
+}
+.envelope {
+  font-size: 1.4rem;
+  line-height: 1;
 }

@@ -73,6 +73,7 @@
   text-align: center;
   font-size: var(--font-size-small);
   font-weight: 400;
+  color: var(--color-primary);
 }
 .colorsSub { border-top: 1px solid var(--color-text-main); }
 .colorsTitle + .colorsSub { border-top: 0; }
@@ -103,6 +104,7 @@
   margin: 0 1rem 0.75rem;
   font-size: var(--font-size-xs);
   text-align: center;
+  font-weight: 200;
 }
 .colorSearch {
   display: flex;
@@ -110,7 +112,7 @@
   margin-right: -1px;
   border: 1px solid var(--color-primary);
   border-left: 0;
-  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+   border-radius: 0 0 var(--border-radius) 0;
   background-color: var(--color-surface-highlight);
 }
 .colorSearchInput {

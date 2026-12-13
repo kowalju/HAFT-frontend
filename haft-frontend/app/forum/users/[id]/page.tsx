@@ -30,8 +30,10 @@ export default function UserPage() {
     getUser(id)
       .then((u) => { if (!cancelled) setUser(u); })
       .catch(() => { if (!cancelled) setError("Nie znaleziono użytkownika."); });
-    getUserPatterns(id)
-      .then((res) => { if (!cancelled) setPatterns(res.content); })
+     getUserPatterns(id)
+      .then((res) => {
+        if (!cancelled) setPatterns(res.content.filter((p) => p.visibility !== "PRIVATE"));
+      })
       .catch(() => { if (!cancelled) setPatterns([]); });
     return () => { cancelled = true; };
   }, [id]);

@@ -22,3 +22,13 @@
   color: var(--color-danger);
   font-size: var(--font-size-xs);
 }
+.loginInfo { text-align: center; }
+.loginLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

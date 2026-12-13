@@ -4,6 +4,7 @@
   border-radius: var(--border-radius);
   background-color: var(--color-background);
   text-align: center;
+  font-weight: 200;
 }
 .box {
   display: flex;
@@ -18,7 +19,7 @@
   border-bottom: 1px solid var(--color-text-main);
   text-align: center;
   font-size: var(--font-size-small);
-  font-weight: 400;
+  font-weight: 200;
 }
 .list {
   list-style: none;
@@ -32,6 +33,7 @@
   padding: 0.35rem 0;
   color: inherit;
   text-decoration: none;
+  font-weight: 200;
 }
 .row:hover { text-decoration: underline; }
 .avatar {
@@ -45,6 +47,7 @@
 .empty {
   color: var(--color-text-grey);
   font-size: var(--font-size-xs);
+  font-weight: 200;
 }
 .more {
   align-self: center;

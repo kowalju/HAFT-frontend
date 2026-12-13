@@ -24,7 +24,7 @@ export default function ForumLayout({ children }: { children: ReactNode }) {
         <main className={styles.page}>
             <div className={styles.left}>
                 <SidePanel />
-                <Button variant="normal" onClick={() => setCreateOpen(true)}>Utwórz nową grupę</Button>
+                <Button variant="normal" onClick={() => (status === "in" ? setCreateOpen(true) : openAuth("login"))}>Utwórz nową grupę</Button>
             </div>
 
             <section className={styles.content}>

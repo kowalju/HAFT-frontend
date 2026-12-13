@@ -10,7 +10,7 @@
   position: relative;
   padding: 3rem 2rem 2.5rem;
 }
-.form {
+.forum {
   width: min(36rem, calc(100vw - 2rem));
   background-color: var(--color-surface-highlight);
 }

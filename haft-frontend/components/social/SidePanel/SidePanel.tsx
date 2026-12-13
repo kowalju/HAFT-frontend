@@ -144,11 +144,12 @@ async function handleCancelSent(invite: FriendshipInfo) {
         {friends.map(({ friendshipId, friend }) => (
           <li key={friendshipId}>
             <button type="button" className={styles.row} onClick={() => openChat(friend)}>
-              <span className={styles.avatar} />
+                            <Avatar url={friend.avatarUrl} className={styles.avatar} />
               <span className={styles.name}>{fullName(friend)}</span>
-              {unread[friend.id] > 0 && (
+                                            {unread[friend.id] > 0 && (
                 <span className={styles.badge} aria-label={`${unread[friend.id]} nowe wiadomości`}>
-                  ✉ {unread[friend.id]}
+                  <span className={styles.envelope} aria-hidden="true">✉</span>
+                  {unread[friend.id]}
                 </span>
               )}
 <span className={`${styles.dot} ${online.has(friend.id) ? styles.online : ""}`}
@@ -166,7 +167,7 @@ async function handleCancelSent(invite: FriendshipInfo) {
             {groups.map((g) => (
               <li key={g.id}>
                 <Link href={`/forum/groups/${g.id}`} className={styles.row}>
-                  <span className={styles.avatar} />
+                                    <Avatar url={g.avatarUrl} className={styles.avatar} />
                   <span className={styles.name}>{g.name}</span>
                   <span className={styles.members}>
                     {g.memberCount}

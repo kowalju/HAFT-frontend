@@ -36,7 +36,7 @@ export default function PostCard({ post, variant = "preview", onOpen, onLikeChan
         <div className={styles.heading}>
           <p className={styles.meta}>
             {post.authorId ? (
-              <Link href={`/forum/users/${post.authorId}`} className={styles.groupLink}>{post.author}</Link>
+              <Link href={`/forum/users/${post.authorId}`} className={styles.groupLinkName}>{post.author}</Link>
             ) : post.author}
             {post.group && (
               <>

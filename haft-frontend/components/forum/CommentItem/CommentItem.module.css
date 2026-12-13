@@ -54,8 +54,13 @@
   flex: 1;
   border: 0;
   background: none;
-  font: inherit;
   outline: none;
+  font:inherit;
+  font-weight: 200;
+}
+
+.replyInput::placeholder {
+  font-weight: 200;
 }
 .avatarCol {
   display: flex;

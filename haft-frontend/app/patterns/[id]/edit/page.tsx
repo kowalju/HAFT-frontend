@@ -17,7 +17,7 @@ import { buildPatternImage, buildPatternData } from "@/lib/patternFiles";
 export default function EditPatternPage() {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
-    const { status } = useAuth();
+    const { status, openAuth } = useAuth();
     const [saved, setSaved] = useState<SavedPattern | null>(null);
     const [error, setError] = useState("");
     const [finished, setFinished] = useState<PatternResult | null>(null);
@@ -61,7 +61,18 @@ export default function EditPatternPage() {
         }
 
     if (status === "loading") return null;
-    if (status === "out") return <main className={styles.message}>Zaloguj się, aby edytować wzór.</main>;
+        if (status === "out") {
+        return (
+            <main className={styles.message}>
+                <p className={styles.loginInfo}>
+                    Edycja wzoru jest dostępna po zalogowaniu.{" "}
+                    <button type="button" className={styles.loginLink} onClick={() => openAuth("login")}>
+                        Zaloguj się
+                    </button>
+                </p>
+            </main>
+        );
+    }
     if (error) return <main className={styles.message} role="alert">{error}</main>;
     if (!saved) return <main className={styles.message}>Wczytuję wzór…</main>;
 

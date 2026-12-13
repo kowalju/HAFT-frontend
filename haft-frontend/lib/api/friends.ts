@@ -5,7 +5,7 @@ export type FriendshipInfo = { friendshipId: string, friend: BasicUserInfo };
 export type InvitesAndFriends = { invites: FriendshipInfo[], sentInvites: FriendshipInfo[], friends: FriendshipInfo[] };
 
 export function getFriends() {
-    return apiFetch<InvitesAndFriends>("api/friend/list");
+        return apiFetch<InvitesAndFriends>("/api/friend/list");
 }
 
 export function sendFriendRequest(receiverId: string) {

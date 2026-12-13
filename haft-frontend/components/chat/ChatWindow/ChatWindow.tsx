@@ -12,11 +12,16 @@ import styles from "./ChatWindow.module.css";
 import { fullName } from "@/lib/format";
 import Avatar from "@/components/ui/Avatar/Avatar";
 import { useChat } from "@/lib/chat/ChatContext";
+import { getOnlineUsers } from "@/lib/api/users";
+import { uploadMedia } from "@/lib/api/media";
+import Image from "next/image";
 
 type ChatWindowProps = {
   partner: BasicUserInfo | null;
   onClose: () => void;
 };
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 
 export default function ChatWindow({ partner, onClose }: ChatWindowProps) {
   return (
@@ -35,6 +40,10 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
   const [error, setError] = useState("");
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+    const [online, setOnline] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -74,13 +83,60 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
+    useEffect(() => {
+    let cancelled = false;
+
+    function check() {
+      getOnlineUsers([partner.id])
+        .then((res) => { if (!cancelled) setOnline(res.online.includes(partner.id)); })
+        .catch(() => {});
+    }
+
+    check();
+    const timer = setInterval(check, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [partner.id]);
+
+    useEffect(() => {
+    if (!file) {
+      setPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  function pickFile(f: File | undefined) {
+    if (!f) return;
+    if (!IMAGE_TYPES.includes(f.type)) {
+      setError("Można wysłać tylko JPG, PNG, GIF lub WebP.");
+      return;
+    }
+    setError("");
+    setFile(f);
+  }
+
+  function removeFile() {
+    setFile(null);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+    const canSend = !!chatId && !sending && (text.trim() !== "" || file !== null);
+
   async function send() {
-    if (!chatId || !text.trim() || sending) return;
+    if (!canSend || !chatId) return;
     setSending(true);
+    setError("");
     try {
-      const sent = await sendChatMessage(chatId, text.trim());
+      const mediaIds = file ? [(await uploadMedia(file, "CHAT_ATTACHMENT")).id] : [];
+      const sent = await sendChatMessage(chatId, text.trim(), mediaIds);
       setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
       setText("");
+      removeFile();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Nie udało się wysłać wiadomości.");
     } finally {
@@ -109,7 +165,10 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
       <header className={styles.header}>
         <Avatar url={partner.avatarUrl} className={styles.avatar} />
         <span className={styles.name}>{fullName(partner)}</span>
-        <span className={styles.dot} />
+                <span
+          className={`${styles.dot} ${online ? styles.online : ""}`}
+          aria-label={online ? "online" : "offline"}
+        />
         <button type="button" className={styles.more} aria-label="Więcej opcji">•••</button>
       </header>
 
@@ -146,7 +205,17 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
         <div ref={bottomRef} />
       </div>
 
-      <form className={styles.composer} onSubmit={handleSubmit}>
+            <form className={styles.composer} onSubmit={handleSubmit}>
+        {preview && (
+          <div className={styles.attachment}>
+            <img src={preview} alt="Wybrany obrazek" className={styles.attachmentImage} />
+            <button type="button" className={styles.attachmentRemove}
+              aria-label="Usuń obrazek" onClick={removeFile}>
+              ✕
+            </button>
+          </div>
+        )}
+
         <textarea
           className={styles.textarea}
           placeholder="Napisz wiadomość..."
@@ -157,7 +226,27 @@ function Conversation({ partner }: { partner: BasicUserInfo }) {
           onKeyDown={handleKeyDown}
           disabled={!chatId}
         />
-        <button type="submit" className={styles.send} disabled={!chatId || sending}>Wyślij</button>
+
+        <div className={styles.composerActions}>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={IMAGE_TYPES.join(",")}
+            hidden
+            onChange={(e) => pickFile(e.target.files?.[0])}
+          />
+          <button type="button" className={styles.attach}
+            aria-label="Dodaj obrazek" disabled={!chatId}
+            onClick={() => fileRef.current?.click()}>
+            <Image src="/icon-park-outline_picture.svg" alt="" width={24} height={24} />
+          </button>
+
+          <button type="submit"
+            className={`${styles.send} ${canSend ? styles.sendReady : ""}`}
+            disabled={!canSend}>
+            {sending ? "Wysyłam…" : "Wyślij"}
+          </button>
+        </div>
       </form>
     </div>
   );

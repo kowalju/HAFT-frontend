@@ -57,7 +57,7 @@ const group = await createGroup(name.trim(), avatarId);
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <TextField label="Nazwa" required value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label="Nazwa" required value={name} labelBackgroundColor="var( --color-surface-highlight)" onChange={(e) => setName(e.target.value)} />
 
       <img src={preview ?? "/avatar.svg"} alt="" className={styles.avatar} />
 

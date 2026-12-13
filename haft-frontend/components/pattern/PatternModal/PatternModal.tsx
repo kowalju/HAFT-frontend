@@ -91,7 +91,12 @@ export default function PatternModal({ pattern, onClose , onLikeChange, onFavour
                             <button type="button" className={styles.more} aria-label="Więcej opcji">•••</button>
                         </header>
 
-                        {status !== "in" && <p className={styles.commentText}>Zaloguj się, aby zobaczyć komentarze.</p>}
+                        {status !== "in" && <p className={styles.loginInfo}>
+                    Zaloguj się aby zobaczyć komentarze.{" "}
+                    <button type="button" className={styles.loginLink} onClick={() => openAuth("login")}>
+                    Zaloguj się
+                    </button>
+                </p>}
                         {error && <p role="alert" className={styles.commentText}>{error}</p>}
 
                         <ul className={styles.comments}>
@@ -112,7 +117,7 @@ export default function PatternModal({ pattern, onClose , onLikeChange, onFavour
                         </form>
 
                         <footer className={styles.footer}>
-                            <Button variant="normal" className={styles.stitch}>Haftuj</Button>
+                            <Button variant="unavable" disabled className={styles.stitch}>Haftuj</Button>
                             <button type="button" className={styles.iconButton}
                                 aria-label={saved ? "Usuń z zapisanych" : "Zapisz wzór"}
                                 aria-pressed={saved} onClick={toggleSaved}>

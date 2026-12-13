@@ -71,7 +71,7 @@ export default function OwnPatternModal({
               <Button variant="normal" onClick={() => router.push(`/patterns/${pattern.id}/edit`)}>
                 Edytuj
               </Button>
-              <Button variant="normal">Haftuj</Button>
+              <Button variant="unavable">Haftuj</Button>
               <Button variant="normal" onClick={handlePdf} disabled={pdfBusy}>
                 {pdfBusy ? "Przygotowuję PDF..." : "Pobierz PDF"}</Button>
                 {pdfError && <p role="alert" className={styles.error}>{pdfError}</p>}

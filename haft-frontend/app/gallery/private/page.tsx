@@ -56,11 +56,15 @@ export default function LibraryPage() {
 }, [status]);
 
   if (status === "loading") return null;
-  if (status === "out") {
+   if (status === "out") {
     return (
-      <main className={styles.page}>
-        <p>Zaloguj się, aby zobaczyć swoje wzory.</p>
-        <Button variant="normal" onClick={() => openAuth("login")}>Zaloguj się</Button>
+      <main className={styles.message}>
+        <p className={styles.loginInfo}>
+          Biblioteka jest dostępna po zalogowaniu.{" "}
+          <button type="button" className={styles.loginLink} onClick={() => openAuth("login")}>
+            Zaloguj się
+          </button>
+        </p>
       </main>
     );
   }

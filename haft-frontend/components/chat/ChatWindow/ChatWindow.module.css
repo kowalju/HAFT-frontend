@@ -106,7 +106,6 @@
 }
 .textarea::placeholder { color: var(--color-text-grey); }
 .send {
-  align-self: flex-end;
   padding: 0;
   border: 0;
   background: none;
@@ -115,3 +114,54 @@
   cursor: pointer;
 }
 .send:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.online { background-color: var(--color-active); }
+
+.composerActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.attach {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-grey);
+  cursor: pointer;
+}
+.attach:hover:not(:disabled) { color: var(--color-primary); }
+.attach:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.sendReady {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.attachment {
+  position: relative;
+  align-self: flex-start;
+  margin-bottom: 0.5rem;
+}
+.attachmentImage {
+  display: block;
+  max-width: 8rem;
+  max-height: 6rem;
+  border-radius: 0.3rem;
+  object-fit: cover;
+}
+.attachmentRemove {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-text-light);
+  font-size: 0.7rem;
+  cursor: pointer;
+}

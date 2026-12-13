@@ -55,6 +55,12 @@
   text-decoration: none;
   font-weight: 400;
 }
+
+.groupLinkName {
+  color: var(--color-text-main);
+  text-decoration: none;
+  font-weight: 200;
+}
 .groupLink:hover { text-decoration: underline; }
 .more {
   align-self: flex-start;

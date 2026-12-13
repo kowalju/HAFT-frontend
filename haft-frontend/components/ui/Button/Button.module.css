@@ -21,3 +21,8 @@
     color: var(--color-primary);
     border-color: var(--color-primary);
 }
+.unavable{
+    background-color: gray;
+    color: var(--color-text-main);
+    pointer-events: none;
+}

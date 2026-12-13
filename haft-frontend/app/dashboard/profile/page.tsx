@@ -88,14 +88,14 @@ export default function EditProfilePage() {
       <div className={styles.box}>
         <form className={styles.card} onSubmit={handleSubmit}>
           <div className={styles.fields}>
-            <TextField label="Nick" required minLength={3} maxLength={40}
+            <TextField label="Nick" labelBackgroundColor="var(--color-surface-cream)" required minLength={3} maxLength={40}
               pattern="[A-Za-z0-9_.]+" title="Litery, cyfry, _ i ."
               value={username} onChange={(e) => setUsername(e.target.value)} />
             <span />
-            <TextField label="Imię" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-            <TextField label="Nazwisko" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-            <TextField label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <TextField label="Obecne hasło" type="password" required autoComplete="current-password"
+            <TextField label="Imię" value={firstName} labelBackgroundColor="var(--color-surface-cream)" onChange={(e) => setFirstName(e.target.value)} />
+            <TextField label="Nazwisko" value={lastName} labelBackgroundColor="var(--color-surface-cream)" onChange={(e) => setLastName(e.target.value)} />
+            <TextField label="E-mail" type="email" value={email} labelBackgroundColor="var(--color-surface-cream)" onChange={(e) => setEmail(e.target.value)} />
+            <TextField label="Obecne hasło" type="password" labelBackgroundColor="var(--color-surface-cream)" required autoComplete="current-password"
               value={password} onChange={(e) => setPassword(e.target.value)} />
 
             {error && <p role="alert" className={styles.error}>{error}</p>}

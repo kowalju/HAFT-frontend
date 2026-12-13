@@ -12,6 +12,19 @@
   max-width: 55rem;
   margin-inline: auto;
 }
+.message {
+  padding: 2rem var(--page-padding-inline);
+}
+.loginInfo { text-align: center; }
+.loginLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 @media (max-width: 576px) {
   .grid {

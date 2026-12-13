@@ -47,7 +47,7 @@
   flex-shrink: 0;
   object-fit: cover;
 }
-.author { margin: 0; }
+.author { margin: 0; font-weight: 200; }
 .title { margin: 0; font-size: 1.9rem; font-weight: 400; }
 .more {
   align-self: flex-start;
@@ -90,12 +90,14 @@ font-weight: 200;}
   font: inherit;
   font-size: var(--font-size-xs);
   cursor: pointer;
+  font-weight: 200;
 }
 .addComment {
   display: flex;
   padding: 1rem 1.25rem;
   border-top: 1px solid var(--color-text-main);
   border-bottom: 1px solid var(--color-text-main);
+  font-weight: 200;
 }
 .commentInput {
   flex: 1;
@@ -122,6 +124,16 @@ font-weight: 200;}
 }
 
 .likes { font-size: var(--font-size-small); }
+.loginInfo { text-align: center; }
+.loginLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 @media (max-width: 900px) {
   .dialog { height: calc(100vh - 2rem); }
