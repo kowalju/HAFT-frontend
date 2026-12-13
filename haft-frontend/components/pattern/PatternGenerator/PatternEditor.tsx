@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { drawPattern, type PatternStyleName } from "@/lib/wasm";
+import { drawPattern, type PatternStyleName, type PatternResult } from "@/lib/wasm";
 import usePatternEngine from "./usePatternEngine";
 import styles from "./PatternEditor.module.css"
 import Button from "@/components/ui/Button/Button";
@@ -10,23 +10,25 @@ import ChipGroup from "@/components/ui/ChipGroup/ChipGroup";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { downloadPatternPdf } from "@/lib/exportPdf";
 
-import { createPattern } from "@/lib/api/patterns";
-import { buildPatternImage, buildPatternData } from "@/lib/patternFiles";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import usePatternSettings, { DENSITIES, COLORS } from "./usePatternSettings";
+import usePatternSettings, { DENSITIES, COLORS, ZOOM } from "./usePatternSettings";
+import Collapsible from "@/components/ui/Collapsible/Collapsible";
+import ConfirmDialog from "@/components/ui/ConfirmDialog/ConfirmDialog";
+import { saveNewPattern } from "@/lib/savePattern";
 
 type PatternEditorProps = {
   bytes: Uint8Array;
   fileName: string;
   onCancel: () => void;
+  onEdit: (pattern: PatternResult, title: string, density: number) => void;
 };
 
-export default function PatternEditor({ bytes, fileName, onCancel }: PatternEditorProps) {
+export default function PatternEditor({ bytes, fileName, onCancel, onEdit }: PatternEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const finishRef = useRef<HTMLDialogElement>(null);
-  const cancelRef = useRef<HTMLDialogElement>(null);
+    const previewRef = useRef<HTMLDivElement>(null);
+  const fittedSize = useRef("");
   const s = usePatternSettings(fileName);
   const { pattern, status, isError } = usePatternEngine(bytes, s.params);
   const { status: authStatus, openAuth } = useAuth();
@@ -34,7 +36,20 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
   const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+    const [confirmOpen, setConfirmOpen] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    const box = previewRef.current;
+    if (!pattern || !box) return;
+    const size = `${pattern.width}x${pattern.height}`;
+    if (fittedSize.current === size) return;
+    fittedSize.current = size;
+    const fit = Math.floor(
+      Math.min(box.clientWidth / pattern.width, box.clientHeight / pattern.height)
+    );
+    s.fitCell(fit);
+  }, [pattern]);
 
   useEffect(() => {
     if (pattern && canvasRef.current) {
@@ -61,18 +76,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
     setSaving(true);
     setSaveMessage("");
     try {
-     const result =  await createPattern(
-        {
-          title: s.title.trim() || "Bez tytułu",
-          visibility: "PRIVATE",
-          canvasDensity: s.settings.densityPerInch,
-          canvasWidth: pattern.width,
-          canvasHeight: pattern.height,
-          colorCount: pattern.legend.length,
-        },
-        await buildPatternImage(pattern),
-        buildPatternData(pattern)
-      );
+           await saveNewPattern(pattern, s.title, s.settings.densityPerInch);
       router.push("/gallery/private")
     } catch (err) {
       setSaveMessage(err instanceof Error ? err.message : "Nie udało się zapisać wzoru.");
@@ -85,7 +89,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
   <div className={styles.panel}>
     <div className={styles.grid}>
       <div className={styles.previewWrap}>
-        <div className={styles.preview}>
+                <div className={styles.preview} ref={previewRef}>
           <canvas ref={canvasRef} className={styles.canvas} hidden={!pattern} />
         </div>
         <p aria-live="polite" className={isError ? styles.error : styles.status}>
@@ -97,14 +101,15 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         <TextField label="Tytuł" labelBackgroundColor="var(--color-surface-cream)" value={s.title} onChange={(e) => s.setTitle(e.target.value)} />
       </div>
 
-      <Button variant="dismiss" onClick={() => cancelRef.current?.showModal()} className={styles.cancel}>
+            <Button variant="dismiss" onClick={() => setConfirmOpen(true)} className={styles.cancel}>
         Przerwij tworzenie
       </Button>
 
-      <aside className={styles.settings} aria-label="Ustawienia wzoru">
-                <section className={styles.section}>
+            <aside className={styles.settings} aria-label="Ustawienia wzoru">
+        <Collapsible title="Rodzaj obrazu" defaultOpen>
           <ChipGroup
             legend="Rodzaj obrazu"
+            hideLegend
             name="style"
             value={s.settings.style}
             options={[
@@ -113,29 +118,32 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
             ]}
             onChange={(v) => s.update({ style: v as PatternStyleName })}
           />
-          <p className={styles.hint}>
+          <p className={styles.chipHint}>
             {s.settings.style === "Photo"
               ? "Dla zdjęć. Zachowuje drobne detale."
               : "Dla logo, napisów i płaskich grafik. Czyste kolory, mniej nici. Najlepiej od ok. 150 ściegów."}
           </p>
-        </section>
-        <section className={styles.section}>
+        </Collapsible>
+
+        <Collapsible title="Gęstość kanwy">
           <ChipGroup
             legend="Gęstość kanwy"
+            hideLegend
             name="density"
             value={String(s.settings.densityPerInch)}
-                        options={DENSITIES.map((d) => ({
+            options={DENSITIES.map((d) => ({
               value: String(d),
               label: `${d} ct`,
               disabled: !s.settings.unitIsCm,
             }))}
             onChange={(v) => s.changeDensity(Number(v))}
           />
-        </section>
+        </Collapsible>
 
-        <section className={styles.section}>
+        <Collapsible title="Producent nici">
           <ChipGroup
             legend="Producent nici"
+            hideLegend
             name="thread"
             value={s.thread}
             options={[
@@ -144,11 +152,11 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
             ]}
             onChange={s.setThread}
           />
-        </section>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Ilość kolorów</h2>
+        </Collapsible>
+
+        <Collapsible title="Ilość kolorów">
           <div className={styles.sectionBody}>
-                        <input
+            <input
               className={styles.colorsInput}
               type="number"
               aria-label="Ilość kolorów"
@@ -163,9 +171,9 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
             />
             <p className={styles.hint}>od {COLORS.min} do {COLORS.max} kolorów</p>
           </div>
-        </section>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Rozmiar wzoru</h2>
+        </Collapsible>
+
+        <Collapsible title="Rozmiar wzoru" defaultOpen>
           <div className={styles.sectionBody}>
             <div className={styles.segmented} role="radiogroup" aria-label="Jednostka">
               <label className={s.settings.unitIsCm ? styles.active : ""}>
@@ -201,6 +209,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
                 onChange={(e) => s.update({ width: Number(e.target.value) })}
               />
             </div>
+
             <label className={styles.check}>
               <input
                 type="checkbox"
@@ -225,35 +234,55 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
               />
             </div>
           </div>
-        </section>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Wygląd podglądu</h2>
-          <div className={styles.sectionBody}>
-           <div className={styles.field}>
-            <label htmlFor="cell">Rozmiar ściegu: {s.cell} px</label>
-            <input
-              id="cell"
-              type="range"
-              min={4}
-              max={40}
-              value={s.cell}
-              onChange={(e) => s.setCell(Number(e.target.value))}
-            />
-          </div>
+        </Collapsible>
 
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={s.grid}
-              onChange={(e) => s.setGrid(e.target.checked)}
-            />
-            Siatka
-          </label>
+                <Collapsible title="Wygląd podglądu">
+          <div className={styles.sectionBody}>
+            <div className={styles.zoom}>
+              <button
+                type="button"
+                className={styles.zoomButton}
+                onClick={() => s.zoom(1)}
+                disabled={s.cell >= ZOOM.max}
+              >
+                Powiększ
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                  <path d="M15 15l6 6M7 10h6M10 7v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.zoomButton}
+                onClick={() => s.zoom(-1)}
+                disabled={s.cell <= ZOOM.min}
+              >
+                Pomniejsz
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                  <path d="M15 15l6 6M7 10h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={s.grid}
+                onChange={(e) => s.setGrid(e.target.checked)}
+              />
+              Siatka
+            </label>
           </div>
-        </section>
+        </Collapsible>
       </aside>
 
-      <Button variant="normal" disabled className={styles.edit}>
+            <Button
+        variant="normal"
+        disabled={!pattern}
+        onClick={() => pattern && onEdit(pattern, s.title, s.settings.densityPerInch)}
+        className={styles.edit}
+      >
         Edytuj wzór
       </Button>
       <Button variant="normal" disabled={!pattern} onClick={() => finishRef.current?.showModal()} className={styles.next}>
@@ -275,27 +304,12 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         <Button variant="dismiss" onClick={() => finishRef.current?.close()}>Anuluj</Button>
       </div>
     </dialog>
-    <dialog ref={cancelRef} className={`${styles.finish} ${styles.confirm}`} aria-labelledby="cancel-title">
-      <button
-        type="button"
-        className={styles.finishClose}
-        aria-label="Zamknij"
-        onClick={() => cancelRef.current?.close()}
-      >
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-        </svg>
-      </button>
-
-      <p id="cancel-title" className={styles.finishTitle}>
-        Czy na pewno chcesz przerwać tworzenie?
-      </p>
-
-      <div className={styles.confirmActions}>
-        <Button variant="dismiss" onClick={onCancel}>Tak</Button>
-        <Button variant="normal" onClick={() => cancelRef.current?.close()}>Nie</Button>
-      </div>
-    </dialog>
+        <ConfirmDialog
+      open={confirmOpen}
+      question="Czy na pewno chcesz przerwać tworzenie?"
+      onConfirm={onCancel}
+      onClose={() => setConfirmOpen(false)}
+    />
   </div>
   
 );

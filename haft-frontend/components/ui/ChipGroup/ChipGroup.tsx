@@ -12,12 +12,13 @@ type ChipGroupProps = {
   value: string;
   options: ChipOption[];
   onChange: (value: string) => void;
+  hideLegend?: boolean;
 };
 
-export default function ChipGroup({ legend, name, value, options, onChange }: ChipGroupProps) {
+export default function ChipGroup({ legend, name, value, options, onChange, hideLegend = false }: ChipGroupProps) {
   return (
     <fieldset className={styles.group}>
-      <legend className={styles.legend}>{legend}</legend>
+      <legend className={hideLegend ? styles.srOnly : styles.legend}>{legend}</legend>
       <div className={styles.chips}>
         {options.map((o) => (
           <label key={o.value} className={styles.chip}>

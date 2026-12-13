@@ -23,6 +23,8 @@ function cmRange(density: number) {
   };
 }
 
+export const ZOOM = { min: 2, max: 40, step: 2 };
+
 export default function usePatternSettings(fileName: string) {
   const [title, setTitle] = useState(fileName.replace(/\.[^.]+$/, ""));
 
@@ -75,6 +77,14 @@ export default function usePatternSettings(fileName: string) {
     }
   }
 
+    function zoom(direction: 1 | -1) {
+    setCell((c) => clamp(c + direction * ZOOM.step, ZOOM.min, ZOOM.max));
+  }
+
+    function fitCell(n: number) {
+    setCell(clamp(n, ZOOM.min, ZOOM.max));
+  }
+
   const params: PatternParams = {
     ...settings,
     height: keep ? 0 : heightValue,
@@ -84,6 +94,6 @@ export default function usePatternSettings(fileName: string) {
     title, settings, keep, heightValue, colorsText, thread,
     cell, symbols, grid, unit, params,
     setTitle, update, setKeep, setHeightValue, setColorsText, setThread,
-    setCell, setSymbols, setGrid, commitColors, changeUnit, changeDensity,
+    zoom, fitCell, setSymbols, setGrid, commitColors, changeUnit, changeDensity,
   };
 }
