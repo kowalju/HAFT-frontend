@@ -9,7 +9,7 @@ import {
 import { SYMBOLS } from "@/lib/symbols";
 
 export default function usePatternEngine(bytes: Uint8Array, params: PatternParams) {
-  const { unitIsCm, width, height, densityPerInch, colors, k } = params;
+  const { unitIsCm, width, height, densityPerInch, colors, k, style } = params;
 
   const [pattern, setPattern] = useState<PatternResult | null>(null);
   const [status, setStatus] = useState("");
@@ -24,13 +24,14 @@ export default function usePatternEngine(bytes: Uint8Array, params: PatternParam
       await new Promise((r) => setTimeout(r, 20));
       if (cancelled) return;
       try {
-        const result = await generatePattern(bytes, {
+                const result = await generatePattern(bytes, {
           unitIsCm,
           width,
           height,
           densityPerInch,
           colors,
           k,
+          style,
         });
         if (cancelled) return;
         result.legend.forEach((c, i) => {

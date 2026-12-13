@@ -13,6 +13,8 @@ export type PatternResult = {
   legend: LegendEntry[];
 };
 
+export type PatternStyleName = "Photo" | "Graphic";
+
 export type PatternParams = {
   unitIsCm: boolean;
   width: number;
@@ -20,6 +22,7 @@ export type PatternParams = {
   densityPerInch: number;
   colors: number;
   k: number;
+  style: PatternStyleName;
 };
 
 type RawPattern = {
@@ -32,6 +35,7 @@ type RawPattern = {
 
 type WasmModule = {
   default: () => Promise<unknown>;
+   PatternStyle: Record<PatternStyleName, number>;
   generate_pattern: (
     bytes: Uint8Array,
     unitIsCm: boolean,
@@ -39,7 +43,8 @@ type WasmModule = {
     height: number,
     densityPerInch: number,
     colors: number,
-    k: number
+    k: number,
+    style: number
   ) => RawPattern;
 };
 
@@ -65,8 +70,9 @@ export async function generatePattern(
   p: PatternParams
 ): Promise<PatternResult> {
   const wasm = await loadWasm();
-  const raw = wasm.generate_pattern(
-    bytes, p.unitIsCm, p.width, p.height, p.densityPerInch, p.colors, p.k
+    const raw = wasm.generate_pattern(
+    bytes, p.unitIsCm, p.width, p.height, p.densityPerInch, p.colors, p.k,
+    wasm.PatternStyle[p.style]
   );
   try {
     return {

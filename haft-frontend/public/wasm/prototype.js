@@ -1,5 +1,28 @@
 /* @ts-self-types="./prototype.d.ts" */
 
+/**
+ * Chroma subsampling format
+ * @enum {0 | 1 | 2 | 3}
+ */
+export const ChromaSampling = Object.freeze({
+    /**
+     * Both vertically and horizontally subsampled.
+     */
+    Cs420: 0, "0": "Cs420",
+    /**
+     * Horizontally subsampled.
+     */
+    Cs422: 1, "1": "Cs422",
+    /**
+     * Not subsampled.
+     */
+    Cs444: 2, "2": "Cs444",
+    /**
+     * Monochrome.
+     */
+    Cs400: 3, "3": "Cs400",
+});
+
 export class Pattern {
     static __wrap(ptr) {
         const obj = Object.create(Pattern.prototype);
@@ -59,6 +82,14 @@ export class Pattern {
 if (Symbol.dispose) Pattern.prototype[Symbol.dispose] = Pattern.prototype.free;
 
 /**
+ * @enum {0 | 1}
+ */
+export const PatternStyle = Object.freeze({
+    Photo: 0, "0": "Photo",
+    Graphic: 1, "1": "Graphic",
+});
+
+/**
  * @param {Uint8Array} image_bytes
  * @param {boolean} unit_is_cm
  * @param {number} width
@@ -66,12 +97,13 @@ if (Symbol.dispose) Pattern.prototype[Symbol.dispose] = Pattern.prototype.free;
  * @param {number} density_per_inch
  * @param {number} colors
  * @param {number} k
+ * @param {PatternStyle} style
  * @returns {Pattern}
  */
-export function generate_pattern(image_bytes, unit_is_cm, width, height, density_per_inch, colors, k) {
+export function generate_pattern(image_bytes, unit_is_cm, width, height, density_per_inch, colors, k, style) {
     const ptr0 = passArray8ToWasm0(image_bytes, wasm.__wbindgen_malloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.generate_pattern(ptr0, len0, unit_is_cm, width, height, density_per_inch, colors, k);
+    const ret = wasm.generate_pattern(ptr0, len0, unit_is_cm, width, height, density_per_inch, colors, k, style);
     if (ret[2]) {
         throw takeFromExternrefTable0(ret[1]);
     }

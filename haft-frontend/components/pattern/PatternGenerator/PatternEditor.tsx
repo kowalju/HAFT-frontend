@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { drawPattern } from "@/lib/wasm";
+import { drawPattern, type PatternStyleName } from "@/lib/wasm";
 import usePatternEngine from "./usePatternEngine";
-import usePatternSettings from "./usePatternSettings";
 import styles from "./PatternEditor.module.css"
 import Button from "@/components/ui/Button/Button";
 import TextField from "@/components/ui/TextField/TextField";
@@ -16,6 +15,7 @@ import { buildPatternImage, buildPatternData } from "@/lib/patternFiles";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import usePatternSettings, { DENSITIES, COLORS } from "./usePatternSettings";
 
 type PatternEditorProps = {
   bytes: Uint8Array;
@@ -102,17 +102,34 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
       </Button>
 
       <aside className={styles.settings} aria-label="Ustawienia wzoru">
+                <section className={styles.section}>
+          <ChipGroup
+            legend="Rodzaj obrazu"
+            name="style"
+            value={s.settings.style}
+            options={[
+              { value: "Photo", label: "Zdjęcie" },
+              { value: "Graphic", label: "Grafika" },
+            ]}
+            onChange={(v) => s.update({ style: v as PatternStyleName })}
+          />
+          <p className={styles.hint}>
+            {s.settings.style === "Photo"
+              ? "Dla zdjęć. Zachowuje drobne detale."
+              : "Dla logo, napisów i płaskich grafik. Czyste kolory, mniej nici. Najlepiej od ok. 150 ściegów."}
+          </p>
+        </section>
         <section className={styles.section}>
           <ChipGroup
             legend="Gęstość kanwy"
             name="density"
             value={String(s.settings.densityPerInch)}
-            options={[11, 14, 16, 18, 20, 22].map((d) => ({
+                        options={DENSITIES.map((d) => ({
               value: String(d),
               label: `${d} ct`,
               disabled: !s.settings.unitIsCm,
             }))}
-            onChange={(v) => s.update({ densityPerInch: Number(v) })}
+            onChange={(v) => s.changeDensity(Number(v))}
           />
         </section>
 
@@ -131,12 +148,12 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Ilość kolorów</h2>
           <div className={styles.sectionBody}>
-            <input
+                        <input
               className={styles.colorsInput}
               type="number"
               aria-label="Ilość kolorów"
-              min={2}
-              max={60}
+              min={COLORS.min}
+              max={COLORS.max}
               value={s.colorsText}
               onChange={(e) => s.setColorsText(e.target.value)}
               onBlur={s.commitColors}
@@ -144,7 +161,7 @@ export default function PatternEditor({ bytes, fileName, onCancel }: PatternEdit
                 if (e.key === "Enter") s.commitColors();
               }}
             />
-            <p className={styles.hint}>max 60 kolorów</p>
+            <p className={styles.hint}>od {COLORS.min} do {COLORS.max} kolorów</p>
           </div>
         </section>
         <section className={styles.section}>

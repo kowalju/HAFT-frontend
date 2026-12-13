@@ -3,13 +3,24 @@
 import { useState } from "react";
 import type { PatternParams } from "@/lib/wasm";
 
+export const STITCHES = { min: 40, max: 250 };
+export const COLORS = { min: 4, max: 50 };
+export const DENSITIES = [11, 14, 16, 18];
+
 export const UNIT = {
-  cm: { label: "cm", min: 2, max: 100, w: 20, h: 15 },
-  st: { label: "ściegi", min: 20, max: 300, w: 120, h: 90 },
+  cm: { label: "cm", w: 20, h: 15 },
+  st: { label: "ściegi", min: STITCHES.min, max: STITCHES.max, w: 120, h: 90 },
 };
 
 export function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
+}
+
+function cmRange(density: number) {
+  return {
+    min: Math.ceil((STITCHES.min * 2.54) / density),
+    max: Math.floor((STITCHES.max * 2.54) / density),
+  };
 }
 
 export default function usePatternSettings(fileName: string) {
@@ -22,6 +33,7 @@ export default function usePatternSettings(fileName: string) {
     densityPerInch: 14,
     colors: 30,
     k: 8,
+    style: "Photo",
   });
 
   const [keep, setKeep] = useState(true);
@@ -33,14 +45,16 @@ export default function usePatternSettings(fileName: string) {
   const [symbols, setSymbols] = useState(false);
   const [grid, setGrid] = useState(false);
 
-  const unit = settings.unitIsCm ? UNIT.cm : UNIT.st;
+  const unit = settings.unitIsCm
+    ? { ...UNIT.cm, ...cmRange(settings.densityPerInch) }
+    : UNIT.st;
 
   function update(patch: Partial<PatternParams>) {
     setSettings((prev) => ({ ...prev, ...patch }));
   }
 
   function commitColors() {
-    const n = clamp(Number(colorsText) || 2, 2, 60);
+    const n = clamp(Number(colorsText) || COLORS.min, COLORS.min, COLORS.max);
     setColorsText(String(n));
     update({ colors: n });
   }
@@ -49,6 +63,16 @@ export default function usePatternSettings(fileName: string) {
     const u = cm ? UNIT.cm : UNIT.st;
     update({ unitIsCm: cm, width: u.w });
     setHeightValue(u.h);
+  }
+
+  function changeDensity(density: number) {
+    if (settings.unitIsCm) {
+      const r = cmRange(density);
+      update({ densityPerInch: density, width: clamp(settings.width, r.min, r.max) });
+      setHeightValue((h) => clamp(h, r.min, r.max));
+    } else {
+      update({ densityPerInch: density });
+    }
   }
 
   const params: PatternParams = {
@@ -60,6 +84,6 @@ export default function usePatternSettings(fileName: string) {
     title, settings, keep, heightValue, colorsText, thread,
     cell, symbols, grid, unit, params,
     setTitle, update, setKeep, setHeightValue, setColorsText, setThread,
-    setCell, setSymbols, setGrid, commitColors, changeUnit,
+    setCell, setSymbols, setGrid, commitColors, changeUnit, changeDensity,
   };
 }
