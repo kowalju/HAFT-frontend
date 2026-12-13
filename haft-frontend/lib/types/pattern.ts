@@ -8,4 +8,5 @@ export type Pattern = {
   title: string;
   author: string;
   liked?: boolean;
+  demo?: boolean;
 };
