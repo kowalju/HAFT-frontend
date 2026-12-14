@@ -7,15 +7,15 @@
 
 }
 
-.footer > div:nth-child(1) {
+.footer > :nth-child(1) {
     justify-self: start;
 }
 
-.footer > div:nth-child(2) {
+.footer > :nth-child(2) {
     justify-self: center;
 }
 
-.footer > div:nth-child(3) {
+.footer > :nth-child(3) {
     justify-self: end;
 }
 
@@ -43,6 +43,12 @@
     font-size: var(--font-size-large);
     text-decoration: none;
     font-weight: 380;
+}
+.logo:focus-visible,
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
 }
 
 /* Tablets */

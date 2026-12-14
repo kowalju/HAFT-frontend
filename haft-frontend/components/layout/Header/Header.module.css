@@ -54,7 +54,33 @@
     text-decoration: underline;
 }
 
-.loggedIn{}
+.skipLink {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--border-radius);
+  background-color: var(--color-primary);
+  color: var(--color-text-light);
+  text-decoration: none;
+}
+.skipLink:focus {
+  top: 1rem;
+}
+
+.tab[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.logo:focus-visible,
+.tab:focus-visible,
+.login:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
 
 /* Tablets */
 @media (max-width: 1024px) {

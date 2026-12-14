@@ -6,6 +6,7 @@ import LoginForm from "@/components/auth/LoginForm/LoginForm";
 import RegisterForm from "@/components/auth/RegisterForm/RegisterForm";
 import styles from "./AuthModal.module.css";
 import ResetPasswordForm from "../ResetPasswordForm/ResetPasswordForm";
+import Image from "next/image";
 
 export default function AuthModal() {
   const { modal, openAuth, closeAuth } = useAuth();
@@ -26,9 +27,7 @@ export default function AuthModal() {
       onClose={closeAuth} 
     >
       <button type="button" className={styles.close} aria-label="Zamknij" onClick={closeAuth}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-        </svg>
+         <Image src="/material-symbols_close-rounded.svg" alt="" width={26} height={26} />
       </button>
 
       {modal === "login" && (

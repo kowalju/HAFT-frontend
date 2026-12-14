@@ -7,6 +7,7 @@ import { clonePattern, ensureColor, paintStitch, compactPattern } from "@/lib/ed
 import Button from "@/components/ui/Button/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog/ConfirmDialog";
 import styles from "./PatternColorEditor.module.css";
+import Image from "next/image";
 
 const MIN_CELL = 4;
 const MAX_CELL = 40;
@@ -120,25 +121,16 @@ export default function PatternColorEditor({ initialPattern, onCancel, onNext }:
       <div className={styles.tools}>
         <button type="button" className={styles.tool} onClick={() => zoom(2)} disabled={cell >= MAX_CELL}>
           Powiększ
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.8" fill="none" />
-            <path d="M15 15l6 6M7 10h6M10 7v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+           <Image src="/bytesize_zoom-in.svg" alt="" width={21} height={21} />
         </button>
         <button type="button" className={styles.tool} onClick={() => zoom(-2)} disabled={cell <= MIN_CELL}>
           Pomniejsz
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.8" fill="none" />
-            <path d="M15 15l6 6M7 10h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+           <Image src="/bytesize_zoom-out.svg" alt="" width={21} height={21} />
         </button>
         <button type="button" className={`${styles.tool} ${pipette ? styles.toolActive : ""}`}
           aria-pressed={pipette} onClick={() => setPipette((p) => !p)}>
           Pipeta
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M14.5 5.5l4 4M17 3l4 4-3 3-4-4zM14 6l-9 9-1 5 5-1 9-9"
-              stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
-          </svg>
+          <Image src="/circum_picker-empty.svg" alt="" width={21} height={21} />
         </button>
       </div>
 
@@ -172,10 +164,7 @@ export default function PatternColorEditor({ initialPattern, onCancel, onNext }:
             onChange={(e) => setColorQuery(e.target.value)}
           />
           <span className={styles.colorSearchIcon} aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18">
-              <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="2" fill="none" />
-              <path d="M15 15l6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <Image src="/material-symbols_search-rounded.svg" alt="" width={21} height={21} />
           </span>
         </div>
         <div className={styles.swatches}>

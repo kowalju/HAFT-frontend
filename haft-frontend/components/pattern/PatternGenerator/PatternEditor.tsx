@@ -16,6 +16,7 @@ import usePatternSettings, { DENSITIES, COLORS, ZOOM } from "./usePatternSetting
 import Collapsible from "@/components/ui/Collapsible/Collapsible";
 import ConfirmDialog from "@/components/ui/ConfirmDialog/ConfirmDialog";
 import { saveNewPattern } from "@/lib/savePattern";
+import Image from "next/image";
 
 type PatternEditorProps = {
   bytes: Uint8Array;
@@ -246,10 +247,7 @@ export default function PatternEditor({ bytes, fileName, onCancel, onEdit }: Pat
                 disabled={s.cell >= ZOOM.max}
               >
                 Powiększ
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                  <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.8" fill="none" />
-                  <path d="M15 15l6 6M7 10h6M10 7v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
+                <Image src="/bytesize_zoom-in.svg" alt="" width={21} height={21} />
               </button>
               <button
                 type="button"
@@ -258,10 +256,7 @@ export default function PatternEditor({ bytes, fileName, onCancel, onEdit }: Pat
                 disabled={s.cell <= ZOOM.min}
               >
                 Pomniejsz
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                  <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.8" fill="none" />
-                  <path d="M15 15l6 6M7 10h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
+                <Image src="/bytesize_zoom-out.svg" alt="" width={21} height={21} />
               </button>
             </div>
 
@@ -291,9 +286,7 @@ export default function PatternEditor({ bytes, fileName, onCancel, onEdit }: Pat
     </div>
     <dialog ref={finishRef} className={styles.finish} aria-labelledby="finish-title">
       <button type="button" className={styles.finishClose} aria-label="Zamknij" onClick={() => finishRef.current?.close()}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-        </svg>
+        <Image src="/material-symbols_close-rounded.svg" alt="" width={24} height={24} />
       </button>
       <p className={styles.finishTitle}>Koniec pracy?</p>      
       <div className={styles.finishActions}>

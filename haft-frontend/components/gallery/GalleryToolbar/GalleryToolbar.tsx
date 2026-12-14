@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import styles from "./GalleryToolbar.module.css";
+import Image from "next/image";
 
 type GalleryToolbarProps = {
     options: string[];
@@ -13,10 +14,7 @@ type GalleryToolbarProps = {
 
 function SearchIcon() {
     return (
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="2" fill="none" />
-            <path d="M15 15l6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+         <Image src="/material-symbols_search-rounded.svg" alt="" width={22} height={22} />
     );
 }
 

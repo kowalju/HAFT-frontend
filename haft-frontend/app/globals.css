@@ -53,3 +53,4 @@ body {
   color: var(--color-text-main);
 
 }
+#main-content:focus { outline: none; }

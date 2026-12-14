@@ -11,6 +11,7 @@ import CommentItem from "@/components/forum/CommentItem/CommentItem";
 import { fullName } from "@/lib/format";
 import Avatar from "@/components/ui/Avatar/Avatar";
 import {  setFavourite } from "@/lib/api/patterns";
+import Image from "next/image";
 
 
 type PatternModalProps = {
@@ -121,22 +122,23 @@ export default function PatternModal({ pattern, onClose , onLikeChange, onFavour
                             <button type="button" className={styles.iconButton}
                                 aria-label={saved ? "Usuń z zapisanych" : "Zapisz wzór"}
                                 aria-pressed={saved} onClick={toggleSaved}>
-                                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-                                <path d="M6 3h12v18l-6-5-6 5z" stroke="currentColor" strokeWidth="1.5"
-                                    fill={saved ? "currentColor" : "none"} strokeLinejoin="round" />
-                                </svg>
+                                 <Image
+                                          src={saved ? "/stash_save-ribbon-duotone_full.svg" : "/stash_save-ribbon-duotone.svg"}
+                                          alt=""
+                                          width={33}
+                                          height={33}
+                                        />
                             </button>
                             <span className={styles.likes}>{likes}</span>
                             <button type="button" className={styles.iconButton}
                             aria-label={liked ? "Cofnij polubienie" : "Polub wzór"}
                             aria-pressed={liked} onClick={toggleLike}>
-                            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
-                                <path
-                                d="M12 20.5s-7.5-4.4-9.3-9.1C1.5 8.2 3.5 4.8 6.9 4.8c2.1 0 3.6 1.2 5.1 2.9 1.5-1.7 3-2.9 5.1-2.9 3.4 0 5.4 3.4 4.2 6.6-1.8 4.7-9.3 9.1-9.3 9.1z"
-                                stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"
-                                fill={liked ? "currentColor" : "none"}
-                                />
-                            </svg>
+                            <Image
+                                          src={liked ? "/mdi-light_heart_full.svg" : "/mdi-light_heart.svg"}
+                                          alt=""
+                                          width={33}
+                                          height={33}
+                                        />
                             </button>
                         </footer>
                     </div>

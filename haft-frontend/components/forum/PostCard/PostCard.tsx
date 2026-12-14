@@ -5,6 +5,7 @@ import type { Post } from "@/lib/types/post";
 import styles from "./PostCard.module.css";
 import { react, unreact } from "@/lib/api/interactions";
 import Avatar from "@/components/ui/Avatar/Avatar";
+import Image from "next/image";
 
 type PostCardProps = {
   post: Post;
@@ -69,20 +70,18 @@ export default function PostCard({ post, variant = "preview", onOpen, onLikeChan
           )}
           <button type="button" className={styles.counter} onClick={onOpen} aria-label="Komentarze">
             {post.comments ?? 0}
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-              <path d="M12 3.5c4.9 0 8.5 3.4 8.5 7.6s-3.6 7.6-8.5 7.6c-1.2 0-2.3-.2-3.3-.5L4 20l1.2-3.9C4 14.8 3.5 13 3.5 11.1 3.5 6.9 7.1 3.5 12 3.5z"
-                stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinejoin="round" />
-            </svg>
+             <Image src="/iconamoon_comment-light.svg" alt="" width={26} height={26} />
           </button>
           <button type="button" className={styles.counter}
             aria-label={liked ? "Cofnij polubienie" : "Polub post"}
             aria-pressed={liked} onClick={toggleLike}>
             {likes}
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-              <path d="M12 20.5s-7.5-4.4-9.3-9.1C1.5 8.2 3.5 4.8 6.9 4.8c2.1 0 3.6 1.2 5.1 2.9 1.5-1.7 3-2.9 5.1-2.9 3.4 0 5.4 3.4 4.2 6.6-1.8 4.7-9.3 9.1-9.3 9.1z"
-                stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"
-                fill={liked ? "currentColor" : "none"} />
-            </svg>
+            <Image
+              src={liked ? "/mdi-light_heart_full.svg" : "/mdi-light_heart.svg"}
+              alt=""
+              width={30}
+              height={30}
+            />
           </button>
         </footer>
       )}

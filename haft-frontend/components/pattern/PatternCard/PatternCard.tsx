@@ -47,11 +47,12 @@ export default function PatternCard({ pattern, onOpen, showLike = true, onLikeCh
                     <button type="button" className={styles.like}
                         aria-label={liked ? `Cofnij polubienie: ${pattern.title}` : `Polub wzór: ${pattern.title}`}
                         aria-pressed={liked} onClick={toggleLike}>
-                        <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-                        <path d="M12 20.5s-7.5-4.4-9.3-9.1C1.5 8.2 3.5 4.8 6.9 4.8c2.1 0 3.6 1.2 5.1 2.9 1.5-1.7 3-2.9 5.1-2.9 3.4 0 5.4 3.4 4.2 6.6-1.8 4.7-9.3 9.1-9.3 9.1z"
-                            stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"
-                            fill={liked ? "currentColor" : "none"} />
-                        </svg>
+                         <Image
+              src={liked ? "/mdi-light_heart_full.svg" : "/mdi-light_heart.svg"}
+              alt=""
+              width={33}
+              height={33}
+            />
                     </button>
                     )}
                 

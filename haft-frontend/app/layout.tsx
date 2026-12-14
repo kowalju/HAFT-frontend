@@ -29,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pl"
       className={`${lora.variable} ${alan_sans.variable}`}
     >
-      <body><AuthProvider><ChatProvider><Header />{children}<Footer /><AuthModal /><DrawerGate /></ChatProvider></AuthProvider></body>
+      <body><AuthProvider><ChatProvider><Header /><div id="main-content" tabIndex={-1}>
+              {children}
+            </div><Footer /><AuthModal /><DrawerGate /></ChatProvider></AuthProvider></body>
     </html>
   );
 }
