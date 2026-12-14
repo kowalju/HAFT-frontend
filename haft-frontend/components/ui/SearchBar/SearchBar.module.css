@@ -4,6 +4,10 @@
   border-radius: var(--border-radius);
   background-color: var(--color-surface-highlight);
 }
+.box:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .input {
   flex: 1;
   min-width: 0;

@@ -99,6 +99,10 @@ font-weight: 200;}
   border-bottom: 1px solid var(--color-text-main);
   font-weight: 200;
 }
+.addComment:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .commentInput {
   flex: 1;
   border: 0;

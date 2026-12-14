@@ -11,9 +11,10 @@ type ModalProps = {
     variant?: "forum" | "content" | "bare";
     children: ReactNode;
     showClose?: boolean;
+    label?: string;
 };
 
-export default function Modal({ open, onClose, labelledBy, variant="forum", children, showClose = true }: ModalProps) {
+export default function Modal({ open, onClose, labelledBy, label, variant="forum", children, showClose = true }: ModalProps) {
     const ref = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -34,6 +35,7 @@ export default function Modal({ open, onClose, labelledBy, variant="forum", chil
             onClose={onClose}
             onClick={handleBackdropClick}
             aria-labelledby={labelledBy}
+                        aria-label={label}
         >
         <div className={styles.inner}>
             {showClose && (

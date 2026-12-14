@@ -115,6 +115,10 @@
    border-radius: 0 0 var(--border-radius) 0;
   background-color: var(--color-surface-highlight);
 }
+.colorSearch:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
 .colorSearchInput {
   flex: 1;
   min-width: 0;

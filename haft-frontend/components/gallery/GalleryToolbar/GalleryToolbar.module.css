@@ -64,6 +64,10 @@
   border-radius: var(--border-radius);
   background-color: var(--color-surface-highlight);
 }
+.searchBox:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .searchInput {
   flex: 1;
   min-width: 0;

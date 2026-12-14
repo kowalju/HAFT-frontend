@@ -6,6 +6,10 @@
   border: 1px solid var(--color-text-grey);
   border-radius: var(--border-radius);
 }
+.addComment:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .textarea {
   border: 0;
   background: none;

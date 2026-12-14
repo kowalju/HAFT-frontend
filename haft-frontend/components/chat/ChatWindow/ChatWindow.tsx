@@ -25,7 +25,8 @@ const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 
 export default function ChatWindow({ partner, onClose }: ChatWindowProps) {
   return (
-    <Modal open={partner !== null} onClose={onClose} variant="bare" showClose={false}>
+        <Modal open={partner !== null} onClose={onClose} variant="bare" showClose={false}
+      label={partner ? `Rozmowa z ${fullName(partner)}` : undefined}>
       {partner && <Conversation partner={partner} />}
     </Modal>
   );

@@ -50,6 +50,10 @@
   border: 1px solid var(--color-text-grey);
   border-radius: var(--border-radius);
 }
+.replyForm:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .replyInput {
   flex: 1;
   border: 0;

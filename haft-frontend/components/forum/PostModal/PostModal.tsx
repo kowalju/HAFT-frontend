@@ -17,7 +17,8 @@ type PostModalProps = {
 
 export default function PostModal({ post, onClose, onLikeChange, onCommentAdded }: PostModalProps) {
   return (
-    <Modal open={post !== null} onClose={onClose} variant="content" showClose={false}>
+        <Modal open={post !== null} onClose={onClose} variant="content" showClose={false}
+      label={post ? `Post: ${post.title}` : undefined}>
       {post && <PostContent key={post.id} post={post} onLikeChange={onLikeChange} onCommentAdded={onCommentAdded} />}
     </Modal>
   );
